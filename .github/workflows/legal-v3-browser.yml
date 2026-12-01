@@ -1,0 +1,34 @@
+name: CASA Legal V3 - Navegacao e acessibilidade
+on:
+  push:
+    branches:
+      - vct/casa-legal-integracao-juridica-v3
+  workflow_dispatch:
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Instalar ferramentas de QA isoladas
+        run: npm install --ignore-scripts --no-save --no-package-lock playwright@1.62.1 axe-core@4.10.3
+      - name: Preparar Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Testar layout, links juridicos, teclado, video e WCAG
+        run: node scripts/check-browser.cjs
+        env:
+          CASA_AXE_PATH: ${{ github.workspace }}/node_modules/axe-core/axe.min.js
+          CASA_SCREENSHOTS: ${{ runner.temp }}/casa-legal-v3-screens
+      - name: Preservar capturas para revisao
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: casa-legal-v3-screenshots
+          path: ${{ runner.temp }}/casa-legal-v3-screens
+          if-no-files-found: ignore
+          retention-days: 7
