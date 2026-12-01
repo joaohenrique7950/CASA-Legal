@@ -1,0 +1,28 @@
+PASS: axe 404: 20 regras aplicáveis sem violações detectadas
+PASS: Hover, teclado, salto ao conteúdo, menu/Escape, FAQ, âncora, persistência de tema, texto 200%, reflow, 404 e sem JS
+PASS: Vídeo H.264 decodificado: autoplay mudo, pausa fora da tela e visibilidade simulada, acionamento mobile, movimento reduzido, economia de dados, autoplay bloqueado, offline com recuperação, HTTP 206
+PASS: axe home 390 light: 21 regras aplicáveis sem violações detectadas
+PASS: axe privacidade.html 390 light: 21 regras aplicáveis sem violações detectadas
+PASS: axe termos.html 390 light: 21 regras aplicáveis sem violações detectadas
+PASS: axe exclusao.html 390 light: 21 regras aplicáveis sem violações detectadas
+PASS: axe suporte.html 390 light: 22 regras aplicáveis sem violações detectadas
+PASS: axe creditos.html 390 light: 22 regras aplicáveis sem violações detectadas
+PASS: axe home 390 dark: 21 regras aplicáveis sem violações detectadas
+PASS: axe privacidade.html 390 dark: 21 regras aplicáveis sem violações detectadas
+PASS: axe termos.html 390 dark: 21 regras aplicáveis sem violações detectadas
+PASS: axe exclusao.html 390 dark: 21 regras aplicáveis sem violações detectadas
+PASS: axe suporte.html 390 dark: 22 regras aplicáveis sem violações detectadas
+PASS: axe creditos.html 390 dark: 22 regras aplicáveis sem violações detectadas
+PASS: axe home 1440 light: 21 regras aplicáveis sem violações detectadas
+PASS: axe privacidade.html 1440 light: 21 regras aplicáveis sem violações detectadas
+PASS: axe termos.html 1440 light: 21 regras aplicáveis sem violações detectadas
+PASS: axe exclusao.html 1440 light: 21 regras aplicáveis sem violações detectadas
+PASS: axe suporte.html 1440 light: 22 regras aplicáveis sem violações detectadas
+PASS: axe creditos.html 1440 light: 22 regras aplicáveis sem violações detectadas
+PASS: axe home 1440 dark: 21 regras aplicáveis sem violações detectadas
+PASS: axe privacidade.html 1440 dark: 21 regras aplicáveis sem violações detectadas
+PASS: axe termos.html 1440 dark: 21 regras aplicáveis sem violações detectadas
+PASS: axe exclusao.html 1440 dark: 21 regras aplicáveis sem violações detectadas
+PASS: axe suporte.html 1440 dark: 22 regras aplicáveis sem violações detectadas
+PASS: axe creditos.html 1440 dark: 22 regras aplicáveis sem violações detectadas
+PASS: Layout, tema automático e ausência de erros JS/HTTP: 6 páginas × 6 larguras × 2 temas
