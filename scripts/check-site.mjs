@@ -31,8 +31,10 @@ assert.match(privacy,/Firebase AI Logic/);checks++;
 assert.match(deletion,/Excluir conta/);checks++;
 for (const p of ['privacidade.html','termos.html','exclusao.html','suporte.html']) {
  const html=readFileSync(p,'utf8');
- assert.match(html,/\[EMAIL_PUBLICO_CASA\]/, 'A minuta deve evidenciar o contato ainda pendente: '+p);
- assert.match(html,/\[NOME_LEGAL_DO_RESPONSAVEL\]/,'A minuta deve evidenciar o titular ainda pendente: '+p);
+ if(process.env.REQUIRE_LEGAL_READY !== 'true') {
+   assert.match(html,/\[EMAIL_PUBLICO_CASA\]/, 'A minuta deve evidenciar o contato ainda pendente: '+p);
+   assert.match(html,/\[NOME_LEGAL_DO_RESPONSAVEL\]/,'A minuta deve evidenciar o titular ainda pendente: '+p);
+ }
  checks+=2;
 }
 if(process.env.REQUIRE_LEGAL_READY==='true') {
