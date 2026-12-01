@@ -169,7 +169,7 @@ img {
 
 .header-inner {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   min-block-size: 5rem;
   column-gap: 1rem;
@@ -189,6 +189,16 @@ img {
   gap: clamp(1rem, 3.25vw, 3rem);
   font-size: .875rem;
   font-weight: 600;
+}
+
+.nav-group {
+  display: flex;
+  align-items: center;
+  gap: clamp(.55rem, 2.5vw, 2.4rem);
+}
+
+.nav-label {
+  display: none;
 }
 
 .nav a, .site-footer nav a {
@@ -409,6 +419,11 @@ details[open] > summary::after {
   font-size: inherit;
 }
 
+.footer-attribution {
+  margin: 0;
+  font-size: inherit;
+}
+
 .footer-meta a {
   display: inline-flex;
   align-items: center;
@@ -562,10 +577,25 @@ details[open] > summary::after {
 
   .nav {
     grid-area: nav;
-    justify-content: start;
+    align-items: start;
+    gap: .75rem 1.1rem;
     flex-wrap: wrap;
-    gap: 0 1.15rem;
-    padding-block-end: .5rem;
+    padding-block: .65rem .8rem;
+    border-block-start: 1px solid var(--rule);
+  }
+
+  .nav-group {
+    display: grid;
+    align-items: start;
+    gap: 0;
+  }
+
+  .nav-label {
+    display: block;
+    color: var(--muted);
+    font-weight: 600;
+    font-size: .71rem;
+    letter-spacing: .025em;
   }
 
   .nav[data-enhanced]:not([data-open]) {

@@ -2,7 +2,7 @@
 
 ## Canal
 
-Utilizar um único Gmail dedicado: `[EMAIL_PUBLICO_CASA]`. Verificar se recebe e responde mensagens; não usar a conta pessoal sem consentimento explícito. Evitar credenciais ou tokens no repositório.
+O endereço público autorizado é joao.henrique7950@gmail.com. Verificar o recebimento e a resposta antes de operar o canal. Evitar credenciais ou tokens no repositório.
 
 ## Triagem por assunto
 

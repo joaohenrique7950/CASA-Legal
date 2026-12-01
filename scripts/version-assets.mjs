@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const root = new URL('../', import.meta.url);
-const pages = ['index.html', 'privacidade.html', 'termos.html', 'exclusao.html', 'suporte.html', 'creditos.html', '404.html'];
+const pages = ['index.html', 'privacidade.html', 'termos.html', 'exclusao.html', 'suporte.html', '404.html'];
 const files = ['site.css', 'site.js', 'home.css', 'home.js'];
 const signatures = new Map(files.map((file) => [
   file, createHash('sha256').update(readFileSync(new URL(`assets/${file}`, root))).digest('hex').slice(0, 12),

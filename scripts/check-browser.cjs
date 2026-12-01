@@ -5,7 +5,7 @@ const { join } = require('node:path');
 const { chromium, devices } = require('playwright');
 
 const widths = [[320, 720], [360, 800], [390, 844], [412, 915], [768, 1024], [1024, 768], [1280, 800], [1440, 900]];
-const slugs = ['privacidade', 'termos', 'exclusao', 'suporte', 'creditos'];
+const slugs = ['privacidade', 'termos', 'exclusao', 'suporte'];
 const output = process.env.CASA_SCREENSHOTS;
 const axeSource = process.env.CASA_AXE_PATH && readFileSync(process.env.CASA_AXE_PATH, "utf8");
 let browser;
@@ -70,7 +70,7 @@ async function testResponsiveLayouts() {
       await page.close();
     }
   }
-  results.push('Layout, tema automático e ausência de erros JS/HTTP: 6 páginas × 8 larguras × 2 temas');
+  results.push('Layout, tema automático e ausência de erros JS/HTTP: 5 páginas × 8 larguras × 2 temas');
 }
 
 async function testNavigation() {
@@ -95,8 +95,12 @@ async function testNavigation() {
   assert.equal(await menu.getAttribute('aria-expanded'), 'false');
   assert.equal(await menu.evaluate((button) => document.activeElement === button), true);
   await menu.click();
-  await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('link', { name: 'Perguntas' }).click();
+  const mainNav = page.getByRole('navigation', { name: 'Navegação principal' });
+  assert.deepEqual(await mainNav.getByRole('link').allTextContents(), ['Como funciona', 'Privacidade', 'Exclusão de conta', 'Suporte']);
+  await mainNav.getByRole('link', { name: 'Como funciona' }).click();
   assert.equal(await menu.getAttribute('aria-expanded'), 'false');
+  assert.ok(page.url().endsWith('#como-funciona'));
+  await page.getByRole('navigation', { name: 'Documentos e ajuda' }).getByRole('link', { name: 'Perguntas frequentes' }).click();
   assert.ok(page.url().endsWith('#faq'));
   const question = page.getByText('Como funciona uma compra parcial?', { exact: true });
   await question.focus();
@@ -106,7 +110,7 @@ async function testNavigation() {
 
   await page.getByRole('button', { name: 'Tema escuro' }).click();
   await page.getByRole('navigation', { name: 'Documentos e ajuda' }).getByRole('link', { name: 'Privacidade' }).click();
-  assert.equal(await page.getByRole('link', { name: 'Privacidade', exact: true }).getAttribute('aria-current'), 'page');
+  assert.equal(await page.locator('#main-nav a[href="privacidade.html"]').getAttribute('aria-current'), 'page');
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
   await page.getByRole('navigation', { name: 'Nesta página' }).getByRole('link', { name: 'Conservação, backups e segurança' }).click();
   assert.equal(await page.locator('h2:target').getAttribute('id'), 'sec-8');
@@ -116,12 +120,13 @@ async function testNavigation() {
     await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `Fonte a 200% em ${slug || 'home'}`);
   }
-  await screenshot(page, 'fonte-200-creditos-390-dark', true);
+  await screenshot(page, 'fonte-200-suporte-390-dark', true);
   await page.setViewportSize({ width: 720, height: 450 });
   await page.goto(base);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   await screenshot(page, 'reflow-zoom-200-home-720-dark');
 
+  assert.equal((await page.goto(base + 'creditos.html')).status(), 404);
   assert.equal((await page.goto(base + 'endereco/ausente')).status(), 404);
   assert.equal(await page.getByRole('heading', { level: 1 }).textContent(), 'Página não encontrada');
   await audit(page, '404');
@@ -148,13 +153,15 @@ async function testNavigation() {
 
 
 async function testProduct() {
-  for (const isMobile of [true, false]) {
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    const isMobile = width <= 390;
     const page = await browser.newPage({
-      viewport: isMobile ? { width: 390, height: 844 } : { width: 1440, height: 900 },
+      viewport: { width, height: isMobile ? 844 : 900 },
       hasTouch: isMobile,
       reducedMotion: 'reduce',
     });
     await page.goto(base);
+    await page.evaluate(() => document.fonts.ready);
     const gallery = page.locator('[data-demo]');
     const panel = gallery.locator('.demo-slide:visible');
     const tabs = gallery.getByRole('group', { name: 'Selecionar tela' });
@@ -163,14 +170,26 @@ async function testProduct() {
     assert.equal(await panel.count(), 1);
     assert.equal(await gallery.locator('.demo-slide img').count(), 1, 'Somente a captura inicial é instanciada');
     const height = (await gallery.boundingBox()).height;
+    const geometry = () => panel.locator('.device').evaluate(device => {
+      const rect = device.getBoundingClientRect();
+      const frame = device.closest('[data-demo]').getBoundingClientRect();
+      return [rect.x - frame.x, rect.y - frame.y, rect.width, rect.height];
+    });
+    const originalGeometry = await geometry();
     for (const [index, name] of orders.entries()) {
       const button = tabs.getByRole('button', { name, exact: true });
       if (isMobile) await button.tap();
       else await button.click();
+      await page.waitForFunction(label => {
+        const current = document.querySelector('.demo-slide[data-current] .demo-kicker');
+        return current?.textContent.trim() === label;
+      }, name);
       assert.equal(await button.getAttribute('aria-pressed'), 'true', name);
       assert.equal(await panel.getAttribute('aria-labelledby'), await button.getAttribute('aria-controls').then(id => id.replace('tela-', 'nome-')));
       await panel.locator('img').evaluate(image => image.decode());
-      assert.ok(Math.abs((await gallery.boundingBox()).height - height) <= 2, `Altura estável em ${name}`);
+      assert.ok(Math.abs((await gallery.boundingBox()).height - height) <= 2, `Altura estável em ${name} a ${width} px`);
+      assert.ok((await geometry()).every((value, index) => Math.abs(value - originalGeometry[index]) <= 1), `Mesmo aparelho/posição: ${name} ${width}`);
+      assert.equal(await gallery.locator('[data-demo-current]').textContent(), String(index + 1).padStart(2, '0'));
       assert.equal(await gallery.locator('[data-demo-status]').textContent(), `Tela ${index + 1} de 4: ${name}`);
     }
 
@@ -190,15 +209,34 @@ async function testProduct() {
     assert.equal(await next.evaluate(button => document.activeElement === button), true);
     await gallery.getByRole('button', { name: 'Tela anterior' }).click();
     assert.equal(await budget.getAttribute('aria-pressed'), 'true');
-    assert.match(await panel.getByRole('link').getAttribute('href'), /orcamento-filme\.webp$/);
+    assert.match(await panel.getByRole('link', { name: 'Ampliar captura de Orçamento em nova aba' }).getAttribute('href'), /orcamento\.png$/);
+    assert.match(await panel.getByRole('link', { name: 'Ver exemplo mensal de consumo e gastos em nova aba' }).getAttribute('href'), /orcamento-filme\.webp$/);
     await page.locator('.demo').evaluate(element => element.scrollIntoView());
-    await screenshot(page, isMobile ? 'carousel-mobile-390' : 'carousel-desktop-1440');
-    if (isMobile) {
+    if ([390, 1440].includes(width)) await screenshot(page, isMobile ? 'showcase-mobile-390' : 'showcase-desktop-1440');
+    if (width === 390) {
       await page.locator('footer').scrollIntoViewIfNeeded();
       await screenshot(page, 'footer-mobile');
     }
     await page.close();
   }
+
+  const delayed = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  let finishImage;
+  const waitForImage = new Promise(resolve => { finishImage = resolve; });
+  await delayed.route('**/assets/app/v4/estoque.webp', async (route) => {
+    await waitForImage;
+    await route.continue();
+  });
+  await delayed.goto(base);
+  const request = delayed.waitForRequest('**/assets/app/v4/estoque.webp');
+  await delayed.getByRole('button', { name: 'Estoque', exact: true }).click();
+  await request;
+  assert.equal(await delayed.locator('#tela-inicio').isVisible(), true);
+  assert.equal(await delayed.locator('[data-demo-current]').textContent(), '01');
+  finishImage();
+  await delayed.locator('#tela-estoque[data-current]').waitFor();
+  assert.equal(await delayed.locator('[data-demo-current]').textContent(), '03');
+  await delayed.close();
 
   const fallback = await browser.newPage({ javaScriptEnabled: false, colorScheme: 'dark', viewport: { width: 390, height: 844 } });
   await fallback.goto(base);
@@ -220,7 +258,7 @@ async function testProduct() {
   await configured.getByRole('link', { name: 'Baixar o CASA na Google Play' }).click();
   assert.equal(configured.url(), 'https://play.google.com/store/apps/details?id=com.example.casa');
   await configured.close();
-  results.push('Carrossel: quatro imagens, toque, setas/teclado, foco, anúncio, altura estável, sem JS e fixture da badge ativa');
+  results.push('Showcase: quatro imagens, toque, setas/teclado, foco, anúncio, contador, geometria estável em cinco larguras, sem JS e fixture da badge ativa');
 }
 
 async function testLegalAnchors() {
@@ -235,6 +273,13 @@ async function testLegalAnchors() {
       for (const [slug, count] of expected) {
         const response = await page.goto(base + slug + '.html');
         assert.equal(response.status(), 200, slug);
+        if (['exclusao', 'suporte'].includes(slug)) {
+          const mail = page.locator('.legal-mail');
+          assert.equal(await mail.isVisible(), true);
+          const destination = new URL(await mail.getAttribute('href'));
+          assert.equal(destination.pathname, 'joao.henrique7950@gmail.com');
+          assert.equal(destination.searchParams.get('subject'), slug === 'exclusao' ? 'Exclusão de conta — CASA' : 'Suporte técnico — CASA');
+        }
         const nav = page.getByRole('navigation', { name: 'Nesta página' });
         const links = nav.getByRole('link');
         assert.equal(await links.count(), count, slug);

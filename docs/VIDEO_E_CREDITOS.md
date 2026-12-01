@@ -9,7 +9,7 @@ O MP4 original e o pôster fornecidos pelo proprietário permanecem preservados.
 | `assets/video/casa-promo-v4.mp4` | Edição, 1.870.637 bytes, 17,166667 s, 576 × 1024, H.264/AAC | `fc1f35b1e0bf9d3c8d88468ea66b5596bdd92a31cea6cac0e049f9ac2aa1fafe` |
 | `assets/video/casa-poster-v4.webp` | Quadro aos 4,15 s, 28.984 bytes, 432 × 768 | `807af6390bf6cd59b5fa4bf6c63b8e016c942f9423dc8fd24ecac27fcf63b29e` |
 
-A edição termina antes do quadro “Baixe agora”. Foi exportada com corte a 17,15 s, encerramento gradual de imagem a partir de 16,6 s e de áudio a partir de 16,25 s. O quadro de Orçamento da demonstração vem de 14,8 s, recortado para destacar os dois gráficos, com os valores originais do filme.
+A edição termina antes do quadro “Baixe agora”. Foi exportada com corte a 17,15 s, encerramento gradual de imagem a partir de 16,6 s e de áudio a partir de 16,25 s. O exemplo mensal ampliável vem de 14,8 s, recortado para destacar os gráficos com os valores originais do filme. O aparelho do capítulo Orçamento usa a captura completa do Android já versionada.
 
 ## Reprodução
 
@@ -17,6 +17,6 @@ O site serve o MP4 localmente, em proporção 9:16. O cartaz aparece antes da re
 
 ## Atribuição
 
-A atribuição recebida é **Música: Sascha Ende (ende.app) — CC BY 4.0**. O rodapé e os Créditos apontam para o [site de Sascha Ende](https://ende.app/) e a [licença CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt_BR). O título e o endereço exatos da faixa ainda precisam de confirmação.
+A atribuição recebida é **Música: Sascha Ende (ende.app) — CC BY 4.0**. O rodapé aponta para o [site de Sascha Ende](https://ende.app/) e a [licença CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt_BR). O título e o endereço exatos da faixa ainda precisam de confirmação.
 
 As outras três imagens de Android vieram do kit do proprietário. Passaram por redimensionamento sem recorte, conversão para WebP e remoção de metadados. A demonstração identifica dados de exemplo.

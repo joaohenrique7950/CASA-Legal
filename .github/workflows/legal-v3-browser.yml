@@ -4,6 +4,7 @@ on:
     branches:
       - vct/casa-legal-integracao-juridica-v3
       - vct/casa-legal-pure-v4
+      - vct/casa-legal-pure-v4-2-art-direction
   workflow_dispatch:
 jobs:
   browser:

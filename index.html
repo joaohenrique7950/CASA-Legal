@@ -9,10 +9,10 @@
   <title>Sua casa, em equilíbrio | CASA</title>
   <link rel="canonical" href="https://joaohenrique7950.github.io/CASA-Legal/">
   <link rel="icon" href="assets/brand/casa-symbol.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/site.css?v=8beb687e69d3">
-  <link rel="stylesheet" href="assets/home.css?v=0ccd7ff3459f">
+  <link rel="stylesheet" href="assets/site.css?v=0ffd78ccedde">
+  <link rel="stylesheet" href="assets/home.css?v=3518033a9c66">
   <script src="assets/site.js?v=c47016a972ec" defer></script>
-  <script src="assets/home.js?v=09d6ede50aa7" defer></script>
+  <script src="assets/home.js?v=2eabe21cc1ef" defer></script>
 </head>
 <body class="home">
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
@@ -25,9 +25,16 @@
       </picture>
     </a>
     <nav class="nav" id="main-nav" aria-label="Navegação principal">
-      <a href="#como-funciona">Como funciona</a>
-      <a href="#faq">Perguntas</a>
-      <a href="suporte.html">Suporte</a>
+      <div class="nav-group">
+        <p class="nav-label" aria-hidden="true">Produto</p>
+        <a href="#como-funciona">Como funciona</a>
+      </div>
+      <div class="nav-group">
+        <p class="nav-label" aria-hidden="true">Ajuda e privacidade</p>
+        <a href="privacidade.html">Privacidade</a>
+        <a href="exclusao.html">Exclusão de conta</a>
+        <a href="suporte.html">Suporte</a>
+      </div>
     </nav>
     <div class="header-actions">
       <button class="theme-button" type="button" aria-label="Tema escuro" aria-pressed="false" hidden>
@@ -78,82 +85,110 @@
 
   <section class="demo" id="como-funciona" aria-labelledby="demo-title">
     <div class="shell">
-      <div class="demo-intro">
-        <h2 id="demo-title">Da lista à despensa.</h2>
-        <p>Confira o que tem em casa, compre o que falta e acompanhe o que gastou.</p>
-      </div>
-      <div class="demo-gallery" data-demo role="group" aria-roledescription="carrossel" aria-label="Telas do aplicativo">
+      <header class="demo-intro">
+        <div>
+          <p class="demo-eyebrow">O CASA por dentro</p>
+          <h2 id="demo-title">Da lista à despensa.</h2>
+        </div>
+        <p>Planeje a compra, confira a despensa e acompanhe os gastos do mês nas telas do CASA.</p>
+      </header>
+      <div class="demo-gallery" data-demo role="group" aria-label="Demonstração do aplicativo">
         <div class="demo-controls" hidden>
           <div class="demo-tabs" role="group" aria-label="Selecionar tela">
-            <button type="button" aria-controls="tela-inicio" aria-pressed="true">Início</button>
-            <button type="button" aria-controls="tela-compras" aria-pressed="false">Compras</button>
-            <button type="button" aria-controls="tela-estoque" aria-pressed="false">Estoque</button>
-            <button type="button" aria-controls="tela-orcamento" aria-pressed="false">Orçamento</button>
+              <button type="button" aria-controls="tela-inicio" aria-pressed="true">
+                <span class="chapter-number" aria-hidden="true">01</span>Início
+              </button>
+              <button type="button" aria-controls="tela-compras" aria-pressed="false">
+                <span class="chapter-number" aria-hidden="true">02</span>Compras
+              </button>
+              <button type="button" aria-controls="tela-estoque" aria-pressed="false">
+                <span class="chapter-number" aria-hidden="true">03</span>Estoque
+              </button>
+              <button type="button" aria-controls="tela-orcamento" aria-pressed="false">
+                <span class="chapter-number" aria-hidden="true">04</span>Orçamento
+              </button>
           </div>
         </div>
         <p class="sr-only" role="status" data-demo-status></p>
         <div class="demo-stage">
           <article class="demo-slide" id="tela-inicio" aria-labelledby="nome-inicio">
-            <div class="demo-copy">
-              <p class="demo-kicker" id="nome-inicio">Início</p>
-              <h3>O próximo passo à vista.</h3>
-              <p>Abra a próxima compra, consulte a despensa ou use a Ana para preparar uma sugestão quando a assistente estiver habilitada.</p>
-              <a class="demo-zoom" href="assets/app/v4/inicio.webp" target="_blank" rel="noopener noreferrer" aria-label="Ver captura ampliada de Início em nova aba">Ver captura ampliada</a>
-            </div>
             <div class="demo-visual">
               <div class="device">
                 <img src="assets/app/v4/inicio.webp" width="636" height="1386" loading="lazy" decoding="async" alt="Tela Início com próxima compra, atalhos para Estoque e Ana e indicação de dados locais.">
               </div>
             </div>
+            <div class="demo-copy">
+              <p class="demo-kicker" id="nome-inicio">Início</p>
+              <h3>Planeje a próxima ida.</h3>
+              <p class="chapter-body">Abra a próxima lista e confira a despensa em poucos toques.</p>
+              <dl class="chapter-detail">
+                <dt>Próxima compra</dt>
+                <dd>Atalhos para a lista, o estoque e a Ana, quando habilitada.</dd>
+              </dl>
+              <a class="demo-zoom" href="assets/app/v4/inicio.webp" target="_blank" rel="noopener noreferrer" aria-label="Ampliar captura de Início em nova aba">Ampliar <span class="link-arrow" aria-hidden="true"></span></a>
+            </div>
           </article>
           <article class="demo-slide" id="tela-compras" aria-labelledby="nome-compras">
-            <div class="demo-copy">
-              <p class="demo-kicker" id="nome-compras">Compras</p>
-              <h3>Traga o que encontrou.</h3>
-              <p>Confira as quantidades da lista. Se trouxer só parte de um item, registre quanto comprou e deixe o restante para outra ida.</p>
-              <a class="demo-zoom" href="assets/app/v4/compras.webp" target="_blank" rel="noopener noreferrer" aria-label="Ver captura ampliada de Compras em nova aba">Ver captura ampliada</a>
-            </div>
             <div class="demo-visual">
               <div class="device">
-                <template><img src="assets/app/v4/compras.webp" width="636" height="1386" loading="lazy" decoding="async" alt="Lista Mercado com seis itens a comprar, suas quantidades e uma seção para itens já comprados."></template>
-                <noscript><img src="assets/app/v4/compras.webp" width="636" height="1386" loading="lazy" decoding="async" alt="Lista Mercado com seis itens a comprar, suas quantidades e uma seção para itens já comprados."></noscript>
+                <template><img src="assets/app/v4/compras.webp" width="636" height="1386" loading="lazy" decoding="async" alt="Lista Mercado com seis itens a comprar, quantidades e uma seção para itens já comprados."></template>
+                <noscript><img src="assets/app/v4/compras.webp" width="636" height="1386" loading="lazy" decoding="async" alt="Lista Mercado com seis itens a comprar, quantidades e uma seção para itens já comprados."></noscript>
               </div>
+            </div>
+            <div class="demo-copy">
+              <p class="demo-kicker" id="nome-compras">Compras</p>
+              <h3>Registre o que trouxe.</h3>
+              <p class="chapter-body">Numa compra parcial, o que faltou fica na lista para a próxima ida.</p>
+              <dl class="chapter-detail">
+                <dt>Lista Mercado</dt>
+                <dd>Os itens comprados ficam no fim da lista.</dd>
+              </dl>
+              <a class="demo-zoom" href="assets/app/v4/compras.webp" target="_blank" rel="noopener noreferrer" aria-label="Ampliar captura de Compras em nova aba">Ampliar <span class="link-arrow" aria-hidden="true"></span></a>
             </div>
           </article>
           <article class="demo-slide" id="tela-estoque" aria-labelledby="nome-estoque">
-            <div class="demo-copy">
-              <p class="demo-kicker" id="nome-estoque">Estoque</p>
-              <h3>Confira antes de repor.</h3>
-              <p>Veja o saldo da despensa e quais itens chegaram ao mínimo. Leite e pão estão sinalizados para reposição neste exemplo.</p>
-              <a class="demo-zoom" href="assets/app/v4/estoque.webp" target="_blank" rel="noopener noreferrer" aria-label="Ver captura ampliada de Estoque em nova aba">Ver captura ampliada</a>
-            </div>
             <div class="demo-visual">
               <div class="device">
-                <template><img src="assets/app/v4/estoque.webp" width="636" height="1386" loading="lazy" decoding="async" alt="Tela Estoque com filtro de baixo estoque e indicadores de reposição de leite, pão, feijão e arroz."></template>
-                <noscript><img src="assets/app/v4/estoque.webp" width="636" height="1386" loading="lazy" decoding="async" alt="Tela Estoque com filtro de baixo estoque e indicadores de reposição de leite, pão, feijão e arroz."></noscript>
+                <template><img src="assets/app/v4/estoque.webp" width="636" height="1386" loading="lazy" decoding="async" alt="Tela Estoque com saldos e indicadores de reposição de leite, pão, feijão e arroz."></template>
+                <noscript><img src="assets/app/v4/estoque.webp" width="636" height="1386" loading="lazy" decoding="async" alt="Tela Estoque com saldos e indicadores de reposição de leite, pão, feijão e arroz."></noscript>
               </div>
+            </div>
+            <div class="demo-copy">
+              <p class="demo-kicker" id="nome-estoque">Estoque</p>
+              <h3>Reponha com critério.</h3>
+              <p class="chapter-body">Confira o saldo da despensa antes de montar a próxima lista.</p>
+              <dl class="chapter-detail">
+                <dt>Baixo estoque</dt>
+                <dd>Leite e pão já chegaram ao nível de reposição.</dd>
+              </dl>
+              <a class="demo-zoom" href="assets/app/v4/estoque.webp" target="_blank" rel="noopener noreferrer" aria-label="Ampliar captura de Estoque em nova aba">Ampliar <span class="link-arrow" aria-hidden="true"></span></a>
             </div>
           </article>
           <article class="demo-slide" id="tela-orcamento" aria-labelledby="nome-orcamento">
+            <div class="demo-visual">
+              <div class="device">
+                <template><img src="assets/app/orcamento.png" width="360" height="800" loading="lazy" decoding="async" alt="Tela Orçamento com limite mensal, valores pagos e previsão de compras antes de registrar despesas."></template>
+                <noscript><img src="assets/app/orcamento.png" width="360" height="800" loading="lazy" decoding="async" alt="Tela Orçamento com limite mensal, valores pagos e previsão de compras antes de registrar despesas."></noscript>
+              </div>
+            </div>
             <div class="demo-copy">
               <p class="demo-kicker" id="nome-orcamento">Orçamento</p>
-              <h3>Veja como os gastos mudam.</h3>
-              <p>Compare o que foi pago em compras e o que saiu da despensa ao longo dos meses.</p>
-              <p class="demo-source">Exemplo de consumo e gastos, extraído do filme.</p>
-              <a class="demo-zoom" href="assets/app/v4/orcamento-filme.webp" target="_blank" rel="noopener noreferrer" aria-label="Ver captura ampliada de Orçamento em nova aba">Ver captura ampliada</a>
-            </div>
-            <div class="demo-visual">
-              <div class="device device-excerpt">
-                <template><img src="assets/app/v4/orcamento-filme.webp" width="348" height="652" loading="lazy" decoding="async" alt="Quadro do filme com uma linha de consumo da despensa e barras mensais de gastos preenchidas com valores de exemplo."></template>
-                <noscript><img src="assets/app/v4/orcamento-filme.webp" width="348" height="652" loading="lazy" decoding="async" alt="Quadro do filme com uma linha de consumo da despensa e barras mensais de gastos preenchidas com valores de exemplo."></noscript>
-              </div>
+              <h3>Planeje o mês.</h3>
+              <p class="chapter-body">Defina um limite mensal e acompanhe o total pago.</p>
+              <dl class="chapter-detail">
+                <dt>Orçamento mensal</dt>
+                <dd>Compare o que pagou com o valor previsto na lista.</dd>
+              </dl>
+              <a class="demo-zoom" href="assets/app/orcamento.png" target="_blank" rel="noopener noreferrer" aria-label="Ampliar captura de Orçamento em nova aba">Ampliar <span class="link-arrow" aria-hidden="true"></span></a>
+              <a class="demo-zoom budget-sample" href="assets/app/v4/orcamento-filme.webp" target="_blank" rel="noopener noreferrer" aria-label="Ver exemplo mensal de consumo e gastos em nova aba">Ver exemplo mensal</a>
             </div>
           </article>
         </div>
         <div class="demo-meta">
-          <p class="demo-caption">Imagens do CASA para Android com dados de exemplo.</p>
+          <p class="demo-caption">Telas e detalhes do CASA para Android. Dados de exemplo.</p>
           <div class="demo-arrows" hidden role="group" aria-label="Navegar pelas telas">
             <button class="demo-prev" type="button" aria-label="Tela anterior" data-step="-1"><span class="link-arrow" aria-hidden="true"></span></button>
+            <span class="demo-position" aria-hidden="true"><b data-demo-current>01</b><span> / 04</span></span>
             <button type="button" aria-label="Próxima tela" data-step="1"><span class="link-arrow" aria-hidden="true"></span></button>
           </div>
         </div>
@@ -218,12 +253,11 @@
       <a href="termos.html">Termos de Uso</a>
       <a href="exclusao.html">Exclusão de conta e dados</a>
       <a href="suporte.html">Suporte</a>
-      <a href="creditos.html">Créditos</a>
+      <a href="#faq">Perguntas frequentes</a>
     </nav>
     <div class="footer-meta">
       <small>© 2026 CASA</small>
-      <a href="https://ende.app/" rel="noopener noreferrer">Música: Sascha Ende (ende.app)</a>
-      <a href="https://creativecommons.org/licenses/by/4.0/deed.pt_BR" rel="noopener noreferrer">CC BY 4.0</a>
+      <p class="footer-attribution">      <a href="https://ende.app/" rel="noopener noreferrer">Música: Sascha Ende (ende.app)</a> —       <a href="https://creativecommons.org/licenses/by/4.0/deed.pt_BR" rel="noopener noreferrer">CC BY 4.0</a> <span>· Filme editado</span></p>
     </div>
   </div>
 </footer>

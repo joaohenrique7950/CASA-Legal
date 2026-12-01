@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 
-const pages = ['index.html', 'privacidade.html', 'termos.html', 'exclusao.html', 'suporte.html', 'creditos.html', '404.html'];
+const pages = ['index.html', 'privacidade.html', 'termos.html', 'exclusao.html', 'suporte.html', '404.html'];
 const site = 'https://example.com/CASA-Legal/';
 const documents = new Map(pages.map((page) => [page, readFileSync(page, 'utf8')]));
 const idsFor = (html) => [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
@@ -19,6 +19,14 @@ for (const [page, html] of documents) {
   assert.match(html, /assets\/site\.js\?v=[a-f0-9]{12}"/, page);
   assert.match(html, /http-equiv="Content-Security-Policy"/, page);
   assert.equal((html.match(/<source srcset="[^"]*casa-lockup-dark\.svg"/g) ?? []).length, 1, page);
+  assert.doesNotMatch(html, /creditos\.html/i, page);
+  const footer = html.match(/<footer[\s\S]*?<\/footer>/)?.[0] ?? '';
+  assert.match(footer, /href="https:\/\/ende\.app\/".*>Música: Sascha Ende/);
+  assert.match(footer, /href="https:\/\/creativecommons\.org\/licenses\/by\/4\.0\/deed\.pt_BR".*>CC BY 4\.0/);
+  assert.match(footer, /Filme editado/);
+  const header = html.match(/<nav class="nav" id="main-nav"[\s\S]*?<\/nav>/)?.[0] ?? '';
+  const navNames = [...header.matchAll(/<a [^>]+>([^<]+)<\/a>/g)].map(match => match[1]);
+  assert.deepEqual(navNames, ['Como funciona', 'Privacidade', 'Exclusão de conta', 'Suporte'], page);
   assert.doesNotMatch(html, /google-analytics|gtag\(|facebook-pixel|hotjar/i, page);
   assert.doesNotMatch(html, /href="(?:#|javascript:[^"]*)"/i, page);
 
@@ -37,7 +45,7 @@ for (const [page, html] of documents) {
 }
 
 const home = documents.get('index.html');
-const credits = documents.get('creditos.html');
+assert.ok(!existsSync('creditos.html'), 'A página autônoma de créditos deve retornar 404');
 assert.match(home, /<video[^>]+preload="none"[^>]+controls[^>]+playsinline[^>]+muted/);
 assert.match(home, /<source src="assets\/video\/casa-promo-v4\.mp4" type="video\/mp4">/);
 assert.match(home, /assets\/home\.css\?v=[a-f0-9]{12}"/);
@@ -62,17 +70,26 @@ if (process.env.REQUIRE_PLAY_STORE_READY === 'true') {
   assert.equal(response.status, 200, 'Ficha Google Play indisponível');
 }
 
-assert.match(credits, /Sascha Ende/);
-assert.match(credits, /creativecommons\.org\/licenses\/by\/4\.0/);
 // Contrato legal V3: todas as seções da fonte jurídica devem existir, com índice navegável.
-const legalPages = new Map([
-  ['privacidade.html', 12],
-  ['termos.html', 11],
-  ['exclusao.html', 6],
-  ['suporte.html', 8],
-]);
+function legalContentFingerprint(article) {
+  const sections = [...article.matchAll(/<section aria-labelledby="[^"]+">[\s\S]*?<\/section>/g)];
+  const normalized = sections.map(([section]) => section
+    .replace(/<a href="mailto:joao\.henrique7950@gmail\.com\?subject=[^"]+">joao\.henrique7950@gmail\.com<\/a>/g, '<strong>[EMAIL_PUBLICO_CASA]</strong>')
+    .replaceAll('João Henrique Almeida Silva', '[NOME_LEGAL_DO_RESPONSAVEL]')
+    .replace(/e-mail (?:de contato|dedicado)/g, 'e-mail de contato')
+    .replace(/O canal de contato (?:será:|é)/g, 'O canal de contato é')
+    .replace('o endereço dedicado adotará a infraestrutura de e-mail escolhida', 'o endereço de contato usa a infraestrutura de e-mail informada'));
+  return createHash('sha256').update(normalized.join('\n')).digest('hex');
+}
+
+const legalPages = [
+  ["privacidade.html", 12, "1b1ff3ae171e0b40e24978829c2548be2d38cde0ee83d76b8d3d62f42157858c"],
+  ["termos.html", 11, "3e63f6941593267565199e3bafadb98b05145e8a82157ffbf5fe91d8eae562b1"],
+  ["exclusao.html", 6, "db8e42c41a062cbc5e2bdde17b8eabe6fbd6f4fe76277175844998b2a8ddf8c6"],
+  ["suporte.html", 8, "90974140ee96b038b61ac9d52b095f60ab2b0703bb1b0e9cda2c795947bf7d20"],
+];
 let legalSections = 0;
-for (const [page, expected] of legalPages) {
+for (const [page, expected, digest] of legalPages) {
   const html = documents.get(page);
   const nav = html.match(/<nav aria-label="Nesta página">([\s\S]*?)<\/nav>/)?.[1];
   const article = html.match(/<article class="legal-article">([\s\S]*?)<\/article>/)?.[1];
@@ -83,21 +100,35 @@ for (const [page, expected] of legalPages) {
   assert.equal(sections.length, expected, `Seções jurídicas: ${page}`);
   assert.deepEqual(links, sections.map((m) => m[2]), `Sumário fora de ordem: ${page}`);
   assert.ok(sections.every((m) => m[1] === m[2]), `aria-labelledby incorreto: ${page}`);
+  assert.equal(legalContentFingerprint(article), digest, `Texto substantivo ou links jurídicos alterados: ${page}`);
+  assert.match(html, /João Henrique Almeida Silva/);
+  assert.match(html, /joao\.henrique7950@gmail\.com/);
+  assert.doesNotMatch(html, /\[(?:EMAIL_PUBLICO_CASA|NOME_LEGAL_DO_RESPONSAVEL)\]|Dados de contato pendentes/);
   if (process.env.REQUIRE_LEGAL_READY !== 'true') {
-    assert.match(html, /\[EMAIL_PUBLICO_CASA\]/, `Email pendente deve permanecer visível na minuta: ${page}`);
-    assert.match(html, /\[NOME_LEGAL_DO_RESPONSAVEL\]/, `Responsável pendente deve permanecer visível na minuta: ${page}`);
     assert.match(html, /Minuta para homologação/, `Status pré-publicação ausente: ${page}`);
   }
   legalSections += sections.length;
 }
 assert.equal(legalSections, 37);
+for (const [page, label, subject] of [
+  ['exclusao.html', 'Solicitar exclusão por e-mail', 'Exclusão de conta — CASA'],
+  ['suporte.html', 'Escrever para o suporte', 'Suporte técnico — CASA'],
+]) {
+  const href = documents.get(page).match(/<a class="primary-link legal-mail" href="([^"]+)">/)?.[1];
+  assert.ok(href, label);
+  const mail = new URL(href);
+  assert.equal(mail.protocol, 'mailto:');
+  assert.equal(mail.pathname, 'joao.henrique7950@gmail.com');
+  assert.equal(mail.searchParams.get('subject'), subject);
+  assert.equal(mail.searchParams.has('body'), false);
+}
 assert.match(documents.get('privacidade.html'), /Firebase AI Logic/);
 assert.match(documents.get('privacidade.html'), /LGPD/);
 assert.match(documents.get('exclusao.html'), /autenticação Firebase associada/);
 assert.match(documents.get('exclusao.html'), /Exclusão diretamente no aplicativo/);
 assert.match(documents.get('suporte.html'), /Exclusão de conta e pedidos LGPD/);
 if (process.env.REQUIRE_LEGAL_READY === 'true') {
-  // Intencionalmente falhar: ainda precisamos de identificação, e-mail, revisão e AAB homologado.
+  // A identidade está preenchida. A minuta depende de revisão jurídica e homologação do AAB.
   for (const [page] of legalPages) {
     const html = documents.get(page);
     assert.doesNotMatch(html, /\[(?:EMAIL_PUBLICO_CASA|NOME_LEGAL_DO_RESPONSAVEL)\]|Minuta para homologação/, `Publicação jurídica bloqueada: ${page}`);
@@ -120,4 +151,4 @@ for (const [, path] of css.matchAll(/url\("([^"]+)"\)/g)) {
   assert.ok(statSync(`assets/${path}`).isFile(), `CSS: ${path}`);
 }
 
-console.log(`PASS: ${pages.length} páginas, ${localReferences} referências locais, links/âncoras, selo oficial, 37 seções jurídicas, créditos e hashes dos originais e derivados.`);
+console.log(`PASS: ${pages.length} páginas, ${localReferences} referências locais, links/âncoras, selo oficial, 37 seções jurídicas preservadas, contato, atribuição musical e hashes dos originais e derivados.`);

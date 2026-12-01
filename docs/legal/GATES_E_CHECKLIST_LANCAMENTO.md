@@ -6,9 +6,9 @@
 
 | Prioridade | Ação objetiva | Motivo | Evidência de aceite |
 |---|---|---|---|
-| P0 | Criar conta Gmail dedicada ao CASA e testar recebimento/resposta | Requisito de contato e exclusão externa | Endereço definitivo + teste de envio/recebimento |
+| P0 | Testar recebimento e resposta no endereço público autorizado: joao.henrique7950@gmail.com | Requisito de contato e exclusão externa | Endereço definitivo + teste de envio/recebimento |
 | P0 | Confirmar nome/identificação legal coincidente com cadastro Play Console | Transparência e responsabilidade | Dados confirmados pelo proprietário |
-| P0 | Substituir `[EMAIL_PUBLICO_CASA]` e `[NOME_LEGAL_DO_RESPONSAVEL]` em todas as páginas; testar links e remover a faixa de revisão | Não publicar placeholders | Busca sem ocorrências + links testados |
+| P0 | Conferir o responsável e o e-mail nas quatro páginas; retirar o aviso de minuta após homologação jurídica | Não publicar placeholders | Busca sem ocorrências + links testados |
 | P0 | Validar exclusão integral da conta no AAB final (Firebase Authentication e dados associados) | Compromisso fechado pelo usuário para release | Teste com conta real de teste, exclusão, relogin negado, registros remotos tratados, casos multi-morador |
 | P0 | Ter caminho funcional de solicitação de exclusão fora do app | Exigência da Play | Página pública e e-mail de resposta efetiva |
 | P0 | Confirmar cópia de dados e retenção de registros compartilhados, backup Android e prazos relevantes | LGPD, transparência | Procedimento/documentação e testes |
@@ -30,7 +30,8 @@
 | Código fonte Android `main` | PASS parcial (leitura) | Inspeção estática em 2026-12-01 |
 | Textos das quatro páginas | PASS como minutas editoriais | HTML na branch legal |
 | Exclusão completa em AAB final | **NOT_RUN** | Premissa informada pelo responsável; sem AAB final conferido |
-| E-mail dedicado e nome legal definitivos | **BLOCKED** | Valores não fornecidos |
+| Identificação editorial | PASS | João Henrique Almeida Silva e joao.henrique7950@gmail.com informados e aplicados
+| Correspondência com o cadastro Play Console e teste de recebimento e resposta | **BLOCKED** | Verificação operacional pendente |
 | Runtime Firebase / IA / backup Android | **NOT_RUN** | Código não equivale a deploy |
 | Preenchimento definitivo Segurança dos Dados | **BLOCKED** | Depende de SDK, AAB e configuração real |
 | Revisão profissional jurídica | **NOT_RUN** | Recomendada |
@@ -46,7 +47,7 @@
 
 ## Resumo mínimo para o proprietário
 
-1. Criar Gmail e informar o endereço.
+1. Testar a caixa de contato informada para envio, recebimento e resposta.
 2. Confirmar nome legal exibido na Play Console.
 3. Enviar AAB final para conferir a exclusão e o tratamento de dados; **não precisa decidir novamente a exclusão**.
 4. Homologar as quatro páginas e publicar.
