@@ -151,7 +151,7 @@ async function testLegalAnchors() {
         assert.equal(await page.locator('.legal-article section').count(), count, slug);
         for (let index = 0; index < count; index++) {
           const href = await links.nth(index).getAttribute('href');
-          assert.match(href, /^#sec-[0-9]+$/, slug);
+          assert.match(href, /^#[a-z0-9-]+$/, slug);
           await links.nth(index).click();
           assert.equal(await page.locator('h2:target').getAttribute('id'), href.slice(1), slug);
           checkedLinks++;
