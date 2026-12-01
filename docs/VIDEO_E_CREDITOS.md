@@ -1,34 +1,20 @@
-# Vídeo promocional CASA — análise e integração pendente
+# Vídeo promocional e créditos do CASA
 
-**Arquivo analisado:** `VID-20261201-WA0009.mp4` (fornecido pelo proprietário na conversa de 01/12/2026).  
-**Metadados observados:** 20,014667 s; 576 × 1024; 9:16; H.264 a 30 fps; áudio AAC estéreo a 48 kHz; 2.598.221 bytes.
+O arquivo `assets/video/casa-promo.mp4` é o MP4 original fornecido no ZIP de 01/12/2026. O site usa também o pôster fornecido no mesmo pacote, extraído do filme. Os arquivos íntegros ficam na branch de revisão.
 
-## Leitura de conteúdo
-- 0 s: chamada “Acabou o leite.”
-- ~2,5 s: apresentação “Sua casa organizada.” e demonstração de tela Início.
-- ~5–8 s: Estoque e lista de Compras.
-- ~10 s: compra parcial (quantidade efetivamente comprada).
-- ~12,5 s: consumo e orçamento.
-- ~17,5 s: encerramento CASA com “Baixe agora” e selo Play.
+| Arquivo | Metadados | SHA-256 |
+| --- | --- | --- |
+| `assets/video/casa-promo.mp4` | 2.598.221 bytes, 20,014667 s, 576 × 1024, H.264, AAC 48 kHz | `8d8e359aaa674139af2320ab9709712f1831f945d3bcf5d02a69235a2aa445ab` |
+| `assets/video/casa-poster.webp` | 8.296 bytes, 432 × 768, WebP | `e193332b922ae44f831979bff193517541ab2a817a299a928b44657ac5f4b1e1` |
 
-A estética do vídeo é vertical, com moldura clara, planta/folhas e capturas de tela do produto. O visual do filme não equivale necessariamente ao brandkit Nicho 3.0 mais recente: a landing adota os SVGs e tokens oficiais atuais, exibindo o vídeo como peça editorial separada.
+## Conteúdo e reprodução
 
-## Direitos autorais e créditos
-Proprietário informou: **Música de Sascha Ende (ende.app), CC BY 4.0**. A fonte oficial divulga obras sob CC BY 4.0, incluindo uso comercial: https://ende.app/en/faq. 
-Crédito público previsto: “Música de Sascha Ende (ende.app) — CC BY 4.0” e link para https://creativecommons.org/licenses/by/4.0/deed.pt_BR.
-**Título da faixa não confirmado.** Nenhuma licença ou link de faixa deve ser inventado. O MP4 enviado não contém tags que identifiquem o título.
+A peça abre com “Acabou o leite. De novo.” e mostra a próxima compra, Estoque, Compras, compra parcial, consumo e gastos. Ela é exibida na íntegra. A nota adjacente à mídia informa que o filme é de pré-lançamento e que a loja ainda está indisponível, pois o original termina com “Baixe agora”. A descrição acessível na landing preserva a sequência visual e seus textos.
 
-## Integração técnica
-- O site inclui marcação HTML5 para `assets/video/casa-promo.mp4` com `muted`, `playsinline`, `loop`, `preload=metadata`.
-- Enquanto o MP4 não estiver versionado, há um pôster editorial CSS honesto, não uma falsa captura.
-- **Este arquivo MP4 ainda NÃO foi publicado no GitHub**: a integração GitHub disponível aceita escrita de conteúdo textual, não possui uma ação binária para importar um vídeo montado neste ambiente. NÃO chamar o vídeo de “integrado” antes de existir nesse caminho do repositório.
-- Por padrão, autoplay silencioso apenas em desktop com preferência de movimento normal, após metadata, e sob permissão do navegador. Mobile deve tocar para reproduzir; reduzir movimento impede autoplay.
-- A versão publicada só deve incluir o vídeo depois de aprovação humana do enquadramento e a eventual correção do “Baixe agora” presente no fim do filme, visto que a Play Store ainda não tem link disponível.
-- Considerar poster WebP extraído de frame real, compressão e `preload` para performance.
-- `assets/video/casa-promo.mp4` deve ter consentimento de distribuição do autor do vídeo e licença válida da trilha.
-- Google Play: obter badge oficial quando houver link real; o CTA provisório da landing é texto **não clicável**, sem selo oficial copiado/recriado.
+O carregamento antecipado é desativado. O desktop pode iniciar a reprodução sem som quando o vídeo entra na área visível, respeitando redução de movimento e economia de dados declarada pelo navegador. Em telas de toque há acionamento manual. A reprodução pausa quando sai de quadro ou a página fica oculta. Se houver erro, ficam disponíveis o pôster, a descrição e uma nova tentativa. O player HTML mantém os controles nativos quando o JavaScript está indisponível.
 
-## Status / QA
-- Código da landing gravado em branch, mas **sem testes de navegador, mobile, acessibilidade manual ou deploy**; esses gates continuam pendentes.
-- A integração de recursos de rastreamento/analytics não está prevista; não instalar serviços de terceiros sem revisar a política.
-- Não mesclar nem publicar sem revisão e autorização do proprietário.
+## Trilha, marca e capturas
+
+A atribuição recebida com o material é **Música: Sascha Ende (ende.app) — CC BY 4.0**. O rodapé e a página de Créditos ligam para o [site do compositor](https://ende.app/) e a [licença CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt_BR). O título e o endereço da faixa específica seguem pendentes de identificação. A atribuição não implica endosso.
+
+As três capturas do Android vêm das evidências de teste do polimento Nicho 3.1, respectivamente Compras com registro parcial, Estoque com saldos e Orçamento antes da primeira compra. Usam dados de demonstração e não substituem capturas de um APK de distribuição aprovado. O relatório V2 registra a proveniência e a validação.

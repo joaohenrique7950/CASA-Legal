@@ -13,4 +13,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Validar HTML, acessibilidade básica e links internos
-        run: node scripts/check-site.mjs
+        run: |
+          node --check assets/site.js
+          node scripts/check-site.mjs
