@@ -27,8 +27,20 @@ const credits=readFileSync('creditos.html','utf8');
 assert.ok(credits.includes('Sascha Ende')&&credits.includes('creativecommons.org/licenses/by/4.0'),'Crédito musical ausente');checks++;
 const privacy=readFileSync('privacidade.html','utf8');
 const deletion=readFileSync('exclusao.html','utf8');
-assert.match(privacy,/não é a versão final/);checks++;
-assert.match(deletion,/não comprova a eliminação/);checks++;
+assert.match(privacy,/Firebase AI Logic/);checks++;
+assert.match(deletion,/Excluir conta/);checks++;
+for (const p of ['privacidade.html','termos.html','exclusao.html','suporte.html']) {
+ const html=readFileSync(p,'utf8');
+ assert.match(html,/\[EMAIL_PUBLICO_CASA\]/, 'A minuta deve evidenciar o contato ainda pendente: '+p);
+ assert.match(html,/\[NOME_LEGAL_DO_RESPONSAVEL\]/,'A minuta deve evidenciar o titular ainda pendente: '+p);
+ checks+=2;
+}
+if(process.env.REQUIRE_LEGAL_READY==='true') {
+ for(const p of ['privacidade.html','termos.html','exclusao.html','suporte.html']) {
+  const html=readFileSync(p,'utf8');
+  assert.ok(!html.includes('[EMAIL_PUBLICO_CASA]') && !html.includes('[NOME_LEGAL_DO_RESPONSAVEL]') && !html.includes('dados obrigatórios pendentes'), 'BLOQUEADO: texto legal não homologado: '+p);
+ }
+}
 assert.ok(!pages.some(p=>/google-analytics|gtag\(|facebook-pixel|hotjar/i.test(readFileSync(p,'utf8'))),'Rastreador inesperado');checks++;
 if(process.env.REQUIRE_MEDIA==='true') {
  assert.ok(existsSync('assets/video/casa-promo.mp4'), 'Bloqueado: vídeo ainda não foi enviado');
