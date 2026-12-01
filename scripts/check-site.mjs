@@ -53,17 +53,17 @@ const legalPages = new Map([
 let legalSections = 0;
 for (const [page, expected] of legalPages) {
   const html = documents.get(page);
-  const nav = html.match(/<nav aria-label="Nesta página">([\\s\\S]*?)<\\/nav>/)?.[1];
-  const article = html.match(/<article class="legal-article">([\\s\\S]*?)<\\/article>/)?.[1];
+  const nav = html.match(/<nav aria-label="Nesta página">([\s\S]*?)<\/nav>/)?.[1];
+  const article = html.match(/<article class="legal-article">([\s\S]*?)<\/article>/)?.[1];
   assert.ok(nav && article, `Estrutura legal V2 ausente: ${page}`);
-  const links = [...nav.matchAll(/<a href="#([^"]+)">([^<]+)<\\/a>/g)].map((m) => m[1]);
-  const sections = [...article.matchAll(/<section aria-labelledby="([^"]+)">\\s*<h2 id="([^"]+)">([^<]+)<\\/h2>/g)];
+  const links = [...nav.matchAll(/<a href="#([^"]+)">([^<]+)<\/a>/g)].map((m) => m[1]);
+  const sections = [...article.matchAll(/<section aria-labelledby="([^"]+)">\s*<h2 id="([^"]+)">([^<]+)<\/h2>/g)];
   assert.equal(links.length, expected, `Links do sumário: ${page}`);
   assert.equal(sections.length, expected, `Seções jurídicas: ${page}`);
   assert.deepEqual(links, sections.map((m) => m[2]), `Sumário fora de ordem: ${page}`);
   assert.ok(sections.every((m) => m[1] === m[2]), `aria-labelledby incorreto: ${page}`);
-  assert.match(html, /\\[EMAIL_PUBLICO_CASA\\]/, `Email pendente deve permanecer visível na minuta: ${page}`);
-  assert.match(html, /\\[NOME_LEGAL_DO_RESPONSAVEL\\]/, `Responsável pendente deve permanecer visível na minuta: ${page}`);
+  assert.match(html, /\[EMAIL_PUBLICO_CASA\]/, `Email pendente deve permanecer visível na minuta: ${page}`);
+  assert.match(html, /\[NOME_LEGAL_DO_RESPONSAVEL\]/, `Responsável pendente deve permanecer visível na minuta: ${page}`);
   assert.match(html, /Minuta para homologação/, `Status pré-publicação ausente: ${page}`);
   legalSections += sections.length;
 }
@@ -77,7 +77,7 @@ if (process.env.REQUIRE_LEGAL_READY === 'true') {
   // Intencionalmente falhar: ainda precisamos de identificação, e-mail, revisão e AAB homologado.
   for (const [page] of legalPages) {
     const html = documents.get(page);
-    assert.doesNotMatch(html, /\\[(?:EMAIL_PUBLICO_CASA|NOME_LEGAL_DO_RESPONSAVEL)\\]|Minuta para homologação/, `Publicação jurídica bloqueada: ${page}`);
+    assert.doesNotMatch(html, /\[(?:EMAIL_PUBLICO_CASA|NOME_LEGAL_DO_RESPONSAVEL)\]|Minuta para homologação/, `Publicação jurídica bloqueada: ${page}`);
   }
 }
 
