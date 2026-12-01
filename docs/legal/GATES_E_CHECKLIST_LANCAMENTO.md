@@ -13,6 +13,7 @@
 | P0 | Ter caminho funcional de solicitação de exclusão fora do app | Exigência da Play | Página pública e e-mail de resposta efetiva |
 | P0 | Confirmar cópia de dados e retenção de registros compartilhados, backup Android e prazos relevantes | LGPD, transparência | Procedimento/documentação e testes |
 | P0 | Conferir SDK, integrações e fluxos efetivos de dados na versão assinada | Segurança dos Dados da Play | Matriz final preenchida e reconciliada com política |
+| P0 | Atualizar o texto de privacidade/termos **dentro do aplicativo Android**, ou abrir a política externa acessível, sem divergências | Política acessível no app e coerente com a URL Play | Tela legal e link testados no AAB final |
 | P0 | Conferir segurança efetiva dos dados em trânsito | Declaração da Play | Análise de cada fluxo online relevante |
 | P0 | Confirmar app 18+ na ficha de público e alterações caso realmente haja usuário menor | Público/menores | Console revisado |
 | P1 | Revisar informação contextual e opção da Ana | Privacidade e IA | Aviso + opção conforme fluxo, auditados em APK |
