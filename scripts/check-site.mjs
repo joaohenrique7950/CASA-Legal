@@ -8,7 +8,7 @@ for (const file of pages) {
   const html=readFileSync(file,'utf8');
   assert.match(html, /<html lang="pt-BR">/, `Idioma incorreto: ${file}`);
   assert.equal((html.match(/<h1(?:\s|>)/g)||[]).length, 1, `H1 ausente/duplicado: ${file}`);
-  assert.match(html, /<main id="conteudo">/, `Landmark main: ${file}`);
+  assert.match(html, /<main\b[^>]*\bid="conteudo"/, `Landmark main: ${file}`);
   assert.match(html, /<nav class="nav" id="main-nav"/, `Navegação: ${file}`);
   assert.match(html, /assets\/site.css/, `Estilo: ${file}`);
   assert.match(html, /assets\/site.js/, `Comportamento: ${file}`);
