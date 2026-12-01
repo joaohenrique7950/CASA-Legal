@@ -1,20 +1,22 @@
 # Vídeo promocional e créditos do CASA
 
-O arquivo `assets/video/casa-promo.mp4` é o MP4 original fornecido no ZIP de 01/12/2026. O site usa também o pôster fornecido no mesmo pacote, extraído do filme. Os arquivos íntegros ficam na branch de revisão.
+O MP4 original e o pôster fornecidos pelo proprietário permanecem preservados. A home V4 usa uma edição de exibição e um cartaz extraído do próprio filme.
 
 | Arquivo | Metadados | SHA-256 |
 | --- | --- | --- |
-| `assets/video/casa-promo.mp4` | 2.598.221 bytes, 20,014667 s, 576 × 1024, H.264, AAC 48 kHz | `8d8e359aaa674139af2320ab9709712f1831f945d3bcf5d02a69235a2aa445ab` |
-| `assets/video/casa-poster.webp` | 8.296 bytes, 432 × 768, WebP | `e193332b922ae44f831979bff193517541ab2a817a299a928b44657ac5f4b1e1` |
+| `assets/video/casa-promo.mp4` | Original, 2.598.221 bytes, 20,014667 s, 576 × 1024, H.264/AAC | `8d8e359aaa674139af2320ab9709712f1831f945d3bcf5d02a69235a2aa445ab` |
+| `assets/video/casa-poster.webp` | Original, 8.296 bytes, 432 × 768 | `e193332b922ae44f831979bff193517541ab2a817a299a928b44657ac5f4b1e1` |
+| `assets/video/casa-promo-v4.mp4` | Edição, 1.870.637 bytes, 17,166667 s, 576 × 1024, H.264/AAC | `fc1f35b1e0bf9d3c8d88468ea66b5596bdd92a31cea6cac0e049f9ac2aa1fafe` |
+| `assets/video/casa-poster-v4.webp` | Quadro aos 4,15 s, 28.984 bytes, 432 × 768 | `807af6390bf6cd59b5fa4bf6c63b8e016c942f9423dc8fd24ecac27fcf63b29e` |
 
-## Conteúdo e reprodução
+A edição termina antes do quadro “Baixe agora”. Foi exportada com corte a 17,15 s, encerramento gradual de imagem a partir de 16,6 s e de áudio a partir de 16,25 s. O quadro de Orçamento da demonstração vem de 14,8 s, recortado para destacar os dois gráficos, com os valores originais do filme.
 
-A peça abre com “Acabou o leite. De novo.” e mostra a próxima compra, Estoque, Compras, compra parcial, consumo e gastos. Ela é exibida na íntegra. A nota adjacente à mídia informa que o filme é de pré-lançamento e que a loja ainda está indisponível, pois o original termina com “Baixe agora”. A descrição acessível na landing preserva a sequência visual e seus textos.
+## Reprodução
 
-O carregamento antecipado é desativado. O desktop pode iniciar a reprodução sem som quando o vídeo entra na área visível, respeitando redução de movimento e economia de dados declarada pelo navegador. Em telas de toque há acionamento manual. A reprodução pausa quando sai de quadro ou a página fica oculta. Se houver erro, ficam disponíveis o pôster, a descrição e uma nova tentativa. O player HTML mantém os controles nativos quando o JavaScript está indisponível.
+O site serve o MP4 localmente, em proporção 9:16. O cartaz aparece antes da reprodução, com `preload="none"`. Desktop com movimento permitido pode iniciar o filme silenciado sob as regras do navegador. Toque, movimento reduzido e economia de dados usam acionamento manual. O áudio é liberado por gesto. Visibilidade e pausa manual governam a retomada. Falha de rede revela o cartaz, anuncia o erro e permite tentar novamente. Sem JavaScript, o elemento de vídeo mantém os controles nativos. A descrição curta está associada ao elemento para tecnologia assistiva.
 
-## Trilha, marca e capturas
+## Atribuição
 
-A atribuição recebida com o material é **Música: Sascha Ende (ende.app) — CC BY 4.0**. O rodapé e a página de Créditos ligam para o [site do compositor](https://ende.app/) e a [licença CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt_BR). O título e o endereço da faixa específica seguem pendentes de identificação. A atribuição não implica endosso.
+A atribuição recebida é **Música: Sascha Ende (ende.app) — CC BY 4.0**. O rodapé e os Créditos apontam para o [site de Sascha Ende](https://ende.app/) e a [licença CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt_BR). O título e o endereço exatos da faixa ainda precisam de confirmação.
 
-As três capturas do Android vêm das evidências de teste do polimento Nicho 3.1, respectivamente Compras com registro parcial, Estoque com saldos e Orçamento antes da primeira compra. Usam dados de demonstração e não substituem capturas de um APK de distribuição aprovado. O relatório V2 registra a proveniência e a validação.
+As outras três imagens de Android vieram do kit do proprietário. Passaram por redimensionamento sem recorte, conversão para WebP e remoção de metadados. A demonstração identifica dados de exemplo.

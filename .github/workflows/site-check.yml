@@ -15,4 +15,7 @@ jobs:
       - name: Validar HTML, acessibilidade básica e links internos
         run: |
           node --check assets/site.js
+          node --check assets/home.js
+          node --check scripts/check-browser.cjs
+          node scripts/version-assets.mjs --check
           node scripts/check-site.mjs

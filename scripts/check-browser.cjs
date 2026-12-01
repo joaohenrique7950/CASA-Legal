@@ -1,12 +1,13 @@
+const { readFileSync } = require('node:fs');
 const assert = require('node:assert/strict');
 const { mkdir } = require('node:fs/promises');
 const { join } = require('node:path');
 const { chromium, devices } = require('playwright');
 
-const widths = [[360, 800], [390, 844], [412, 915], [768, 1024], [1280, 800], [1440, 900]];
+const widths = [[320, 720], [360, 800], [390, 844], [412, 915], [768, 1024], [1024, 768], [1280, 800], [1440, 900]];
 const slugs = ['privacidade', 'termos', 'exclusao', 'suporte', 'creditos'];
 const output = process.env.CASA_SCREENSHOTS;
-const axePath = process.env.CASA_AXE_PATH;
+const axeSource = process.env.CASA_AXE_PATH && readFileSync(process.env.CASA_AXE_PATH, "utf8");
 let browser;
 let preview;
 let base;
@@ -21,8 +22,8 @@ async function screenshot(page, name, fullPage = false) {
 }
 
 async function audit(page, state) {
-  if (!axePath) return;
-  await page.addScriptTag({ path: axePath });
+  if (!axeSource) return;
+  await page.evaluate(axeSource);
   const result = await page.evaluate(() => axe.run({
     runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] },
   }));
@@ -37,6 +38,7 @@ async function testResponsiveLayouts() {
     for (const colorScheme of ['light', 'dark']) {
       const page = await browser.newPage({ viewport: { width, height }, colorScheme, reducedMotion: 'reduce' });
       const errors = [];
+      page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
       page.on('pageerror', error => errors.push(error.message));
       page.on('response', response => {
         if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`);
@@ -49,7 +51,17 @@ async function testResponsiveLayouts() {
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${slug} ${width} ${colorScheme}`);
         assert.equal(await page.getByRole('button', { name: 'Tema escuro' }).getAttribute('aria-pressed'), String(colorScheme === 'dark'));
         assert.equal(await page.locator('.brand img:visible').count(), 1);
-        if (!slug || [390, 1440].includes(width)) {
+        if (!slug) {
+          assert.match(await page.locator('.brand img').evaluate(image => image.currentSrc),
+            colorScheme === 'dark' ? /casa-lockup-dark\.svg$/ : /casa-lockup\.svg$/);
+          assert.equal(await page.locator('a.store-badge').count(), 0);
+          const badge = await page.locator('.store-badge').boundingBox();
+          const video = await page.locator('video').boundingBox();
+          assert.ok(badge && badge.y >= 0 && badge.y + badge.height <= height, 'Selo acima da dobra');
+          assert.ok(video && video.y < height && video.width > 120, 'Filme visível na abertura');
+          await screenshot(page, `hero-${width}-${colorScheme}`);
+        }
+        if (!slug && [390, 768, 1440].includes(width) || slug && [390, 1440].includes(width)) {
           await screenshot(page, `${slug.replace('.html', '') || 'home'}-${width}-${colorScheme}`, !slug && [390, 768, 1440].includes(width));
         }
         if ([390, 1440].includes(width)) await audit(page, `${slug || 'home'} ${width} ${colorScheme}`);
@@ -58,7 +70,7 @@ async function testResponsiveLayouts() {
       await page.close();
     }
   }
-  results.push('Layout, tema automático e ausência de erros JS/HTTP: 6 páginas × 6 larguras × 2 temas');
+  results.push('Layout, tema automático e ausência de erros JS/HTTP: 6 páginas × 8 larguras × 2 temas');
 }
 
 async function testNavigation() {
@@ -86,7 +98,7 @@ async function testNavigation() {
   await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('link', { name: 'Perguntas' }).click();
   assert.equal(await menu.getAttribute('aria-expanded'), 'false');
   assert.ok(page.url().endsWith('#faq'));
-  const question = page.getByText('O que é uma compra parcial?', { exact: true });
+  const question = page.getByText('Como funciona uma compra parcial?', { exact: true });
   await question.focus();
   await page.keyboard.press('Enter');
   assert.equal(await question.locator('..').getAttribute('open'), '');
@@ -101,7 +113,7 @@ async function testNavigation() {
 
   for (const slug of ['', ...slugs.map((value) => value + '.html')]) {
     await page.goto(base + slug);
-    await page.addStyleTag({ content: 'html { font-size: 200% }' });
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `Fonte a 200% em ${slug || 'home'}`);
   }
   await screenshot(page, 'fonte-200-creditos-390-dark', true);
@@ -126,12 +138,89 @@ async function testNavigation() {
   const pointer = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
   await pointer.goto(base);
   const primary = pointer.getByRole('link', { name: 'Conheça o app' });
-  const restColor = await primary.evaluate(link => getComputedStyle(link).backgroundColor);
+  const restWeight = await primary.evaluate(link => getComputedStyle(link).textDecorationThickness);
   await primary.hover();
-  assert.notEqual(await primary.evaluate(link => getComputedStyle(link).backgroundColor), restColor);
+  assert.notEqual(await primary.evaluate(link => getComputedStyle(link).textDecorationThickness), restWeight);
   await screenshot(pointer, 'hover-1440-light');
   await pointer.close();
   results.push('Hover, teclado, salto ao conteúdo, menu/Escape, FAQ, âncora, persistência de tema, texto 200%, reflow, 404 e sem JS');
+}
+
+
+async function testProduct() {
+  for (const isMobile of [true, false]) {
+    const page = await browser.newPage({
+      viewport: isMobile ? { width: 390, height: 844 } : { width: 1440, height: 900 },
+      hasTouch: isMobile,
+      reducedMotion: 'reduce',
+    });
+    await page.goto(base);
+    const gallery = page.locator('[data-demo]');
+    const panel = gallery.locator('.demo-slide:visible');
+    const tabs = gallery.getByRole('group', { name: 'Selecionar tela' });
+    const orders = ['Início', 'Compras', 'Estoque', 'Orçamento'];
+    await gallery.evaluate(element => element.scrollIntoView());
+    assert.equal(await panel.count(), 1);
+    assert.equal(await gallery.locator('.demo-slide img').count(), 1, 'Somente a captura inicial é instanciada');
+    const height = (await gallery.boundingBox()).height;
+    for (const [index, name] of orders.entries()) {
+      const button = tabs.getByRole('button', { name, exact: true });
+      if (isMobile) await button.tap();
+      else await button.click();
+      assert.equal(await button.getAttribute('aria-pressed'), 'true', name);
+      assert.equal(await panel.getAttribute('aria-labelledby'), await button.getAttribute('aria-controls').then(id => id.replace('tela-', 'nome-')));
+      await panel.locator('img').evaluate(image => image.decode());
+      assert.ok(Math.abs((await gallery.boundingBox()).height - height) <= 2, `Altura estável em ${name}`);
+      assert.equal(await gallery.locator('[data-demo-status]').textContent(), `Tela ${index + 1} de 4: ${name}`);
+    }
+
+    const budget = tabs.getByRole('button', { name: 'Orçamento' });
+    await budget.focus();
+    await page.keyboard.press('ArrowRight');
+    const first = tabs.getByRole('button', { name: 'Início' });
+    assert.equal(await first.evaluate(button => document.activeElement === button), true);
+    await page.keyboard.press('End');
+    assert.equal(await budget.evaluate(button => document.activeElement === button), true);
+    await page.keyboard.press('Home');
+    assert.equal(await first.evaluate(button => document.activeElement === button), true);
+    await page.keyboard.press('End');
+    const next = gallery.getByRole('button', { name: 'Próxima tela' });
+    await next.click();
+    assert.equal(await first.getAttribute('aria-pressed'), 'true');
+    assert.equal(await next.evaluate(button => document.activeElement === button), true);
+    await gallery.getByRole('button', { name: 'Tela anterior' }).click();
+    assert.equal(await budget.getAttribute('aria-pressed'), 'true');
+    assert.match(await panel.getByRole('link').getAttribute('href'), /orcamento-filme\.webp$/);
+    await page.locator('.demo').evaluate(element => element.scrollIntoView());
+    await screenshot(page, isMobile ? 'carousel-mobile-390' : 'carousel-desktop-1440');
+    if (isMobile) {
+      await page.locator('footer').scrollIntoViewIfNeeded();
+      await screenshot(page, 'footer-mobile');
+    }
+    await page.close();
+  }
+
+  const fallback = await browser.newPage({ javaScriptEnabled: false, colorScheme: 'dark', viewport: { width: 390, height: 844 } });
+  await fallback.goto(base);
+  assert.equal(await fallback.locator('.demo-slide:visible').count(), 4);
+  assert.equal(await fallback.locator('.demo-slide img').count(), 4);
+  assert.equal(await fallback.locator('.demo-controls:visible').count(), 0);
+  assert.equal(await fallback.locator('.brand img').count(), 1);
+  assert.match(await fallback.locator('.brand img').evaluate(image => image.currentSrc), /casa-lockup-dark\.svg$/);
+  await fallback.close();
+
+  const configured = await browser.newPage();
+  await configured.route('**/assets/home.js?v=*', async route => {
+    const response = await route.fetch();
+    const example = (await response.text()).replace('const PLAY_STORE_URL = null;', 'const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.example.casa";');
+    await route.fulfill({ response, body: example });
+  });
+  await configured.route('https://play.google.com/store/apps/details?id=com.example.casa', route => route.fulfill({ body: 'Resposta simulada de QA' }));
+  await configured.goto(base);
+  await configured.getByRole('link', { name: 'Baixar o CASA na Google Play' }).click();
+  assert.equal(configured.url(), 'https://play.google.com/store/apps/details?id=com.example.casa');
+  await configured.close();
+  results.push('Carrossel: quatro imagens, toque, setas/teclado, foco, anúncio, altura estável, sem JS e fixture da badge ativa');
 }
 
 async function testLegalAnchors() {
@@ -141,6 +230,7 @@ async function testLegalAnchors() {
     for (const colorScheme of ['light', 'dark']) {
       const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme, reducedMotion: 'reduce' });
       const errors = [];
+      page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
       page.on('pageerror', error => errors.push(error.message));
       for (const [slug, count] of expected) {
         const response = await page.goto(base + slug + '.html');
@@ -169,7 +259,7 @@ async function testPlayback() {
   const desktop = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   const mediaUrls = [];
   desktop.on('response', response => {
-    if (response.url().endsWith('/casa-promo.mp4')) mediaUrls.push(response.status());
+    if (response.url().endsWith('/casa-promo-v4.mp4')) mediaUrls.push(response.status());
   });
   await desktop.goto(base);
   await waitFor(desktop, () => {
@@ -201,7 +291,7 @@ async function testPlayback() {
 
   const mobile = await browser.newPage({ ...devices['Pixel 7'] });
   let requested = 0;
-  mobile.on('request', request => { if (request.url().endsWith('/casa-promo.mp4')) requested++; });
+  mobile.on('request', request => { if (request.url().endsWith('/casa-promo-v4.mp4')) requested++; });
   await mobile.goto(base);
   await mobile.locator('.film-window').scrollIntoViewIfNeeded();
   await mobile.waitForTimeout(450);
@@ -222,7 +312,7 @@ async function testPlayback() {
     });
     const page = await context.newPage();
     let requests = 0;
-    page.on('request', request => { if (request.url().endsWith('/casa-promo.mp4')) requests++; });
+    page.on('request', request => { if (request.url().endsWith('/casa-promo-v4.mp4')) requests++; });
     if (scenario === 'save-data') await page.addInitScript(() => {
       Object.defineProperty(navigator.connection, 'saveData', { value: true });
     });
@@ -247,8 +337,8 @@ async function testPlayback() {
       await page.getByRole('button', { name: 'Reproduzir', exact: true }).click();
       await waitFor(page, () => !document.querySelector('.film-poster').hidden);
       assert.equal(await page.locator('.film-poster').evaluate(image => image.complete && image.naturalWidth > 0), true);
-      await page.getByText('Descrição do vídeo', { exact: true }).click();
-      assert.equal(await page.locator('.film-description p').isVisible(), true);
+      assert.match(await page.getByRole('status').filter({ hasText: 'O vídeo não carregou' }).textContent(), /Tente reproduzir/);
+      assert.equal(await page.locator('video').getAttribute('aria-describedby'), 'film-alt');
       await screenshot(page, 'video-offline');
       await context.setOffline(false);
       await page.getByRole('button', { name: 'Reproduzir', exact: true }).click();
@@ -260,9 +350,9 @@ async function testPlayback() {
     await context.close();
   }
 
-  const range = await fetch(base + 'assets/video/casa-promo.mp4', { headers: { Range: 'bytes=0-63' } });
+  const range = await fetch(base + 'assets/video/casa-promo-v4.mp4', { headers: { Range: 'bytes=0-63' } });
   assert.equal(range.status, 206);
-  assert.equal(range.headers.get('content-range'), 'bytes 0-63/2598221');
+  assert.equal(range.headers.get('content-range'), 'bytes 0-63/1870637');
   assert.equal(range.headers.get('content-type'), 'video/mp4');
   assert.equal((await range.arrayBuffer()).byteLength, 64);
   results.push('Vídeo H.264 decodificado: autoplay mudo, pausa fora da tela e visibilidade simulada, acionamento mobile, movimento reduzido, economia de dados, autoplay bloqueado, offline com recuperação, HTTP 206');
@@ -278,9 +368,9 @@ async function testPlayback() {
     executablePath: process.env.CASA_CHROMIUM || undefined,
     args: ['--no-sandbox'],
   });
-  for (const test of [testNavigation, testLegalAnchors, testPlayback, testResponsiveLayouts]) await test();
+  for (const test of [testNavigation, testProduct, testLegalAnchors, testPlayback, testResponsiveLayouts]) await test();
   for (const result of results) console.log(`PASS: ${result}`);
-  if (!axePath) console.log('NOT_RUN: axe-core (CASA_AXE_PATH ausente)');
+  if (!axeSource) console.log('NOT_RUN: axe-core (CASA_AXE_PATH ausente)');
 })().catch(error => {
   console.error(error);
   process.exitCode = 1;

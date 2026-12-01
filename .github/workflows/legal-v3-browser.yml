@@ -1,8 +1,9 @@
-name: CASA Legal V3 - Navegacao e acessibilidade
+name: CASA Legal - Navegacao e acessibilidade
 on:
   push:
     branches:
       - vct/casa-legal-integracao-juridica-v3
+      - vct/casa-legal-pure-v4
   workflow_dispatch:
 jobs:
   browser:
@@ -23,12 +24,12 @@ jobs:
         run: node scripts/check-browser.cjs
         env:
           CASA_AXE_PATH: ${{ github.workspace }}/node_modules/axe-core/axe.min.js
-          CASA_SCREENSHOTS: ${{ runner.temp }}/casa-legal-v3-screens
+          CASA_SCREENSHOTS: ${{ runner.temp }}/casa-legal-browser-screens
       - name: Preservar capturas para revisao
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: casa-legal-v3-screenshots
-          path: ${{ runner.temp }}/casa-legal-v3-screens
+          name: casa-legal-browser-screenshots
+          path: ${{ runner.temp }}/casa-legal-browser-screens
           if-no-files-found: ignore
           retention-days: 7

@@ -2,21 +2,24 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; img-src 'self'; media-src 'self'; font-src 'self'; style-src 'self'; script-src 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <meta name="description" content="Volte ao início do site do CASA.">
   <title>Página não encontrada | CASA</title>
   <link rel="icon" href="/CASA-Legal/assets/brand/casa-symbol.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/CASA-Legal/assets/site.css">
-  <script src="/CASA-Legal/assets/site.js" defer></script>
+  <link rel="stylesheet" href="/CASA-Legal/assets/site.css?v=8beb687e69d3">
+  <script src="/CASA-Legal/assets/site.js?v=c47016a972ec" defer></script>
 </head>
 <body>
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
 <header class="site-header">
   <div class="shell header-inner">
     <a class="brand" href="/CASA-Legal/index.html" aria-label="CASA, início">
-      <img class="brand-light" src="/CASA-Legal/assets/brand/casa-lockup.svg" width="145" height="35" alt="">
-      <img class="brand-dark" src="/CASA-Legal/assets/brand/casa-lockup-dark.svg" width="145" height="35" alt="">
+      <picture>
+        <source srcset="/CASA-Legal/assets/brand/casa-lockup-dark.svg" media="(prefers-color-scheme: dark)">
+        <img src="/CASA-Legal/assets/brand/casa-lockup.svg" width="145" height="35" alt="">
+      </picture>
     </a>
     <nav class="nav" id="main-nav" aria-label="Navegação principal">
       <a href="/CASA-Legal/index.html#como-funciona">Como funciona</a>
@@ -55,8 +58,8 @@
     </nav>
     <div class="footer-meta">
       <small>© 2026 CASA</small>
-      <a href="https://ende.app/">Música: Sascha Ende (ende.app)</a>
-      <a href="https://creativecommons.org/licenses/by/4.0/deed.pt_BR">CC BY 4.0</a>
+      <a href="https://ende.app/" rel="noopener noreferrer">Música: Sascha Ende (ende.app)</a>
+      <a href="https://creativecommons.org/licenses/by/4.0/deed.pt_BR" rel="noopener noreferrer">CC BY 4.0</a>
     </div>
   </div>
 </footer>

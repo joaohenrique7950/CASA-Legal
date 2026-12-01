@@ -4,6 +4,10 @@ const themeKey = "casa-theme";
 
 function updateThemeButton() {
   const selected = document.documentElement.dataset.theme;
+  const brandSource = document.querySelector(".brand picture source");
+  if (brandSource) {
+    brandSource.media = selected === "dark" ? "all" : selected === "light" ? "not all" : systemTheme.media;
+  }
   const isDark = selected ? selected === "dark" : systemTheme.matches;
   theme.setAttribute("aria-pressed", String(isDark));
   return isDark;
@@ -70,116 +74,4 @@ if (nav && menu) {
       menu.focus();
     }
   });
-}
-
-const video = document.querySelector("#casa-film");
-
-if (video) {
-  const controls = document.querySelector(".film-controls");
-  const play = controls.querySelector(".film-play");
-  const sound = controls.querySelector(".film-sound");
-  const message = document.querySelector(".film-message");
-  const poster = document.querySelector(".film-poster");
-  const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  const desktop = matchMedia("(min-width: 56.25rem) and (hover: hover) and (pointer: fine)");
-  let inView = false;
-  let allowAutoplay = true;
-  let unavailable = false;
-
-  function updateControls() {
-    play.textContent = unavailable || video.paused ? "Reproduzir" : "Pausar";
-    sound.textContent = video.muted ? "Ativar som" : "Silenciar";
-  }
-
-  function showUnavailable() {
-    unavailable = true;
-    allowAutoplay = false;
-    video.pause();
-    video.hidden = true;
-    poster.hidden = false;
-    message.textContent = "O vídeo não carregou. Tente reproduzir novamente ou leia a descrição abaixo.";
-    updateControls();
-  }
-
-  async function startPlayback(automatic) {
-    message.textContent = "";
-
-    if (unavailable) {
-      video.hidden = false;
-      poster.hidden = true;
-      unavailable = false;
-      video.load();
-    }
-
-    if (automatic) video.muted = true;
-
-    try {
-      await video.play();
-    } catch (error) {
-      if (error.name !== "AbortError") {
-        if (automatic) {
-          allowAutoplay = false;
-        } else if (!unavailable) {
-          showUnavailable();
-        }
-      }
-    } finally {
-      updateControls();
-    }
-  }
-
-  function syncPlayback() {
-    const mayAutoplay = desktop.matches && !motion.matches && !navigator.connection?.saveData;
-
-    if (document.hidden || !inView || (allowAutoplay && !mayAutoplay)) {
-      video.pause();
-    } else if (allowAutoplay && video.paused) {
-      startPlayback(true);
-    }
-  }
-
-  play.addEventListener("click", () => {
-    allowAutoplay = false;
-    if (unavailable || video.paused) {
-      startPlayback(false);
-    } else {
-      video.pause();
-    }
-  });
-
-  sound.addEventListener("click", () => {
-    allowAutoplay = false;
-    video.muted = !video.muted;
-  });
-
-  for (const event of ["play", "pause", "volumechange"]) {
-    video.addEventListener(event, updateControls);
-  }
-
-  video.addEventListener("ended", () => {
-    allowAutoplay = false;
-    updateControls();
-  });
-
-  video.addEventListener("error", showUnavailable);
-  video.querySelector("source")?.addEventListener("error", showUnavailable);
-  document.addEventListener("visibilitychange", syncPlayback);
-  motion.addEventListener("change", syncPlayback);
-  desktop.addEventListener("change", syncPlayback);
-  navigator.connection?.addEventListener("change", syncPlayback);
-
-  if ("IntersectionObserver" in window) {
-    const observer = new IntersectionObserver(([entry]) => {
-      inView = entry.isIntersecting && entry.intersectionRatio >= .2;
-      syncPlayback();
-    }, { threshold: .2 });
-    observer.observe(document.querySelector(".film-window"));
-  } else {
-    inView = true;
-    allowAutoplay = false;
-  }
-
-  video.controls = false;
-  controls.hidden = false;
-  updateControls();
 }

@@ -15,12 +15,14 @@ for (const [page, html] of documents) {
   assert.equal((html.match(/<h1(?:\s|>)/g) ?? []).length, 1, page);
   assert.match(html, /<main\b[^>]*\bid="conteudo"[^>]*tabindex="-1"/, page);
   assert.match(html, /<nav class="nav" id="main-nav"/, page);
-  assert.match(html, /assets\/site\.css/, page);
-  assert.match(html, /assets\/site\.js/, page);
+  assert.match(html, /assets\/site\.css\?v=[a-f0-9]{12}"/, page);
+  assert.match(html, /assets\/site\.js\?v=[a-f0-9]{12}"/, page);
+  assert.match(html, /http-equiv="Content-Security-Policy"/, page);
+  assert.equal((html.match(/<source srcset="[^"]*casa-lockup-dark\.svg"/g) ?? []).length, 1, page);
   assert.doesNotMatch(html, /google-analytics|gtag\(|facebook-pixel|hotjar/i, page);
   assert.doesNotMatch(html, /href="(?:#|javascript:[^"]*)"/i, page);
 
-  for (const [, reference] of html.matchAll(/\b(?:href|src|poster)="([^"]+)"/g)) {
+  for (const [, reference] of html.matchAll(/\b(?:href|src|srcset|poster)="([^"]+)"/g)) {
     const url = new URL(reference, new URL(page, site));
     if (url.origin !== new URL(site).origin) continue;
 
@@ -37,10 +39,29 @@ for (const [page, html] of documents) {
 const home = documents.get('index.html');
 const credits = documents.get('creditos.html');
 assert.match(home, /<video[^>]+preload="none"[^>]+controls[^>]+playsinline[^>]+muted/);
-assert.match(home, /<source src="assets\/video\/casa-promo\.mp4" type="video\/mp4">/);
-assert.match(home, /Vídeo de pré-lançamento/);
-assert.match(home, /<p class="availability">[^\n]+Em breve na Google Play/);
-assert.doesNotMatch(home, /play\.google\.com/);
+assert.match(home, /<source src="assets\/video\/casa-promo-v4\.mp4" type="video\/mp4">/);
+assert.match(home, /assets\/home\.css\?v=[a-f0-9]{12}"/);
+assert.match(home, /assets\/home\.js\?v=[a-f0-9]{12}"/);
+assert.match(home, /class="store-badge">\s*<img src="assets\/store\/google-play-pt-br\.png"/);
+assert.match(home, /Download indisponível/);
+assert.doesNotMatch(home, /Vídeo de pré-lançamento|Descrição do vídeo|Em breve na Google Play|play\.google\.com/);
+assert.match(home, /privacidade\.html#compartilhamento/);
+assert.equal((home.match(/<article class="demo-slide"/g) ?? []).length, 4);
+assert.equal((home.match(/<summary>/g) ?? []).length, 4);
+
+const storeSource = readFileSync('assets/home.js', 'utf8');
+const storeUrl = JSON.parse(storeSource.match(/^const PLAY_STORE_URL = (null|"[^"]+");$/m)?.[1] ?? '');
+if (storeUrl !== null) {
+  assert.match(storeUrl, /^https:\/\/play\.google\.com\/store\/apps\/details\?id=[a-zA-Z][\w]*(?:\.[a-zA-Z][\w]*)+$/);
+}
+if (process.env.REQUIRE_PLAY_STORE_READY === 'true') {
+  assert.ok(storeUrl, 'Publicação bloqueada: URL oficial da ficha CASA ausente');
+  assert.ok(process.env.CASA_EXPECTED_PLAY_PACKAGE, 'Informe o identificador do AAB homologado');
+  assert.equal(new URL(storeUrl).searchParams.get('id'), process.env.CASA_EXPECTED_PLAY_PACKAGE);
+  const response = await fetch(storeUrl, { redirect: 'error', signal: AbortSignal.timeout(10000) });
+  assert.equal(response.status, 200, 'Ficha Google Play indisponível');
+}
+
 assert.match(credits, /Sascha Ende/);
 assert.match(credits, /creativecommons\.org\/licenses\/by\/4\.0/);
 // Contrato legal V3: todas as seções da fonte jurídica devem existir, com índice navegável.
@@ -87,7 +108,11 @@ const sha256 = (path) => createHash('sha256').update(readFileSync(path)).digest(
 assert.equal(sha256('assets/video/casa-promo.mp4'), '8d8e359aaa674139af2320ab9709712f1831f945d3bcf5d02a69235a2aa445ab');
 assert.equal(sha256('assets/video/casa-poster.webp'), 'e193332b922ae44f831979bff193517541ab2a817a299a928b44657ac5f4b1e1');
 
-const css = readFileSync('assets/site.css', 'utf8');
+assert.equal(sha256('assets/video/casa-promo-v4.mp4'), 'fc1f35b1e0bf9d3c8d88468ea66b5596bdd92a31cea6cac0e049f9ac2aa1fafe');
+assert.equal(sha256('assets/video/casa-poster-v4.webp'), '807af6390bf6cd59b5fa4bf6c63b8e016c942f9423dc8fd24ecac27fcf63b29e');
+assert.equal(sha256('assets/store/google-play-pt-br.png'), 'e1ad5e03f636d94b05448c1f156e39b012b9e1d772b730d9e27d066695531a6b');
+
+const css = ['assets/site.css', 'assets/home.css'].map((path) => readFileSync(path, 'utf8')).join('\n');
 for (const marker of ['prefers-reduced-motion: reduce', 'prefers-color-scheme: dark', ':focus-visible']) {
   assert.ok(css.includes(marker), `CSS: ${marker}`);
 }
@@ -95,4 +120,4 @@ for (const [, path] of css.matchAll(/url\("([^"]+)"\)/g)) {
   assert.ok(statSync(`assets/${path}`).isFile(), `CSS: ${path}`);
 }
 
-console.log(`PASS: ${pages.length} páginas, ${localReferences} referências locais, links/âncoras, créditos, 37 seções jurídicas, ressalvas e hashes da mídia original.`);
+console.log(`PASS: ${pages.length} páginas, ${localReferences} referências locais, links/âncoras, selo oficial, 37 seções jurídicas, créditos e hashes dos originais e derivados.`);
