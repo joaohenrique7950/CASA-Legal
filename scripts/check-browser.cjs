@@ -96,8 +96,8 @@ async function testNavigation() {
   await page.getByRole('navigation', { name: 'Documentos e ajuda' }).getByRole('link', { name: 'Privacidade' }).click();
   assert.equal(await page.getByRole('link', { name: 'Privacidade', exact: true }).getAttribute('aria-current'), 'page');
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
-  await page.getByRole('navigation', { name: 'Nesta página' }).getByText('Retenção, segurança e escolhas').click();
-  assert.equal(await page.locator('h2:target').getAttribute('id'), 'retencao');
+  await page.getByRole('navigation', { name: 'Nesta página' }).getByRole('link', { name: 'Conservação, backups e segurança' }).click();
+  assert.equal(await page.locator('h2:target').getAttribute('id'), 'sec-8');
 
   for (const slug of ['', ...slugs.map((value) => value + '.html')]) {
     await page.goto(base + slug);
@@ -132,6 +132,37 @@ async function testNavigation() {
   await screenshot(pointer, 'hover-1440-light');
   await pointer.close();
   results.push('Hover, teclado, salto ao conteúdo, menu/Escape, FAQ, âncora, persistência de tema, texto 200%, reflow, 404 e sem JS');
+}
+
+async function testLegalAnchors() {
+  const expected = new Map([['privacidade', 12], ['termos', 11], ['exclusao', 6], ['suporte', 8]]);
+  let checkedLinks = 0;
+  for (const width of [390, 768, 1440]) {
+    for (const colorScheme of ['light', 'dark']) {
+      const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme, reducedMotion: 'reduce' });
+      const errors = [];
+      page.on('pageerror', error => errors.push(error.message));
+      for (const [slug, count] of expected) {
+        const response = await page.goto(base + slug + '.html');
+        assert.equal(response.status(), 200, slug);
+        const nav = page.getByRole('navigation', { name: 'Nesta página' });
+        const links = nav.getByRole('link');
+        assert.equal(await links.count(), count, slug);
+        assert.equal(await page.locator('.legal-article section').count(), count, slug);
+        for (let index = 0; index < count; index++) {
+          const href = await links.nth(index).getAttribute('href');
+          assert.match(href, /^#sec-[0-9]+$/, slug);
+          await links.nth(index).click();
+          assert.equal(await page.locator('h2:target').getAttribute('id'), href.slice(1), slug);
+          checkedLinks++;
+        }
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${slug} ${width} ${colorScheme}`);
+      }
+      assert.deepEqual(errors, []);
+      await page.close();
+    }
+  }
+  results.push(`Navegação jurídica: ${checkedLinks} ativações em 37 âncoras (4 páginas × 3 larguras × 2 temas)`);
 }
 
 async function testPlayback() {
@@ -247,7 +278,7 @@ async function testPlayback() {
     executablePath: process.env.CASA_CHROMIUM || undefined,
     args: ['--no-sandbox'],
   });
-  for (const test of [testNavigation, testPlayback, testResponsiveLayouts]) await test();
+  for (const test of [testNavigation, testLegalAnchors, testPlayback, testResponsiveLayouts]) await test();
   for (const result of results) console.log(`PASS: ${result}`);
   if (!axePath) console.log('NOT_RUN: axe-core (CASA_AXE_PATH ausente)');
 })().catch(error => {
