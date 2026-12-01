@@ -62,9 +62,11 @@ for (const [page, expected] of legalPages) {
   assert.equal(sections.length, expected, `Seções jurídicas: ${page}`);
   assert.deepEqual(links, sections.map((m) => m[2]), `Sumário fora de ordem: ${page}`);
   assert.ok(sections.every((m) => m[1] === m[2]), `aria-labelledby incorreto: ${page}`);
-  assert.match(html, /\[EMAIL_PUBLICO_CASA\]/, `Email pendente deve permanecer visível na minuta: ${page}`);
-  assert.match(html, /\[NOME_LEGAL_DO_RESPONSAVEL\]/, `Responsável pendente deve permanecer visível na minuta: ${page}`);
-  assert.match(html, /Minuta para homologação/, `Status pré-publicação ausente: ${page}`);
+  if (process.env.REQUIRE_LEGAL_READY !== 'true') {
+    assert.match(html, /\[EMAIL_PUBLICO_CASA\]/, `Email pendente deve permanecer visível na minuta: ${page}`);
+    assert.match(html, /\[NOME_LEGAL_DO_RESPONSAVEL\]/, `Responsável pendente deve permanecer visível na minuta: ${page}`);
+    assert.match(html, /Minuta para homologação/, `Status pré-publicação ausente: ${page}`);
+  }
   legalSections += sections.length;
 }
 assert.equal(legalSections, 37);
