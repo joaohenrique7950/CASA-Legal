@@ -816,6 +816,39 @@ details[open] > summary::after {
   color: var(--muted);
 }
 
+/* Legal V3: reading comfort for longer clauses, without altering the V2 layout. */
+.legal-article :is(p, li, a, code) {
+  overflow-wrap: anywhere;
+}
+
+.legal-article ul {
+  padding-inline-start: 1.35rem;
+  margin-block: 1rem 1.5rem;
+}
+
+.legal-article li + li {
+  margin-block-start: .6rem;
+}
+
+.legal-article code {
+  font: inherit;
+  font-size: .9em;
+  font-weight: 700;
+}
+
+.legal-aside nav {
+  max-block-size: calc(100dvh - 2.5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@media (max-width: 46rem) {
+  .legal-aside nav {
+    max-block-size: none;
+    overflow: visible;
+  }
+}
+
 @media (max-width: 59rem) {
   .cover {
     column-gap: 1.75rem;
