@@ -3,9 +3,9 @@
 Site estático de apresentação e dos documentos institucionais do CASA, em português do Brasil.
 
 - [Decisões aprovadas](docs/DECISOES_CASA_LEGAL_2026-12-01.md)
-- [Contrato visual V4](docs/v4/DESIGN_CONTRACT.md)
+- [Direção de arte V4.2](docs/v4-2/ART_DIRECTION.md)
 - [Vídeo e créditos](docs/VIDEO_E_CREDITOS.md)
-- [Relatório de QA e evidências V4](docs/v4/QA_REPORT.md)
+- [QA e evidências V4.2](docs/v4-2/QA_REPORT.md)
 
 ```sh
 node scripts/version-assets.mjs --check
