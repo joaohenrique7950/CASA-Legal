@@ -1,5 +1,7 @@
 # Matriz — Segurança dos Dados e URLs da Google Play Console
 
+**Escopo de 29/12/2026.** A versão prevista exclui a assistente. A auditoria de dezembro descreve a base anterior. A confirmação na versão de lançamento segue pendente.
+
 **Versão de referência:** CASA Android `main@bcb885662...`, 2026-12-01. **Não é uma declaração já homologada**: revisar AAB final, SDKs, Firebase em produção e fluxos de exclusão antes de enviar.
 
 ## URLs propostas (somente depois da publicação revisada)
@@ -17,11 +19,11 @@
 
 | Pergunta | Resposta planejada | Validação obrigatória |
 |---|---|---|
-| O app coleta dados de usuários? | **SIM** se a build oferecer login/sincronização/IA, porque dados são transmitidos para serviços remotos | Tráfego e SDKs em AAB final |
-| O app compartilha dados com terceiros? | **NÃO DECIDIR ainda**: diferenciar provedores de serviço contratados, compartilhamento intencional com moradores e finalidades próprias do fornecedor de IA | Termos Firebase/Gemini e configuração real |
+| O app coleta dados de usuários? | **SIM** se a build oferecer login ou sincronização, porque dados são transmitidos para serviços remotos | Tráfego e SDKs em AAB final |
+| O app compartilha dados com terceiros? | **NÃO DECIDIR ainda**: diferenciar provedores de serviço contratados, compartilhamento intencional com moradores e eventuais finalidades próprias de terceiros | Termos Firebase e configuração real |
 | Todos os dados transmitidos são criptografados em trânsito? | **PENDENTE** — não marcar SIM sem verificar todos os fluxos de dados, inclusive SDKs | Inspeção de rede, Firebase/Google, e-mail, serviços secundários |
 | Usuários podem solicitar exclusão de dados/conta? | **SIM, COMO PREMISSA DE LANÇAMENTO APROVADA**; aguarda evidência do fluxo completo no AAB final e contato web operacional | Teste de exclusão integral e URL pública |
-| Os dados são opcionais? | **MISTO**: modo local sem conta; e-mail/nome para conta; texto/contexto da IA quando usada | Testar uso sem login e fluxo de onboarding |
+| Os dados são opcionais? | **MISTO**: modo local sem conta; e-mail/nome para conta | Testar uso sem login e fluxo de onboarding |
 | Crianças como público-alvo? | **NÃO**, proposta de público 18+ | Conferir segmentação e apresentação na Console |
 
 ## Tipos de dados — análise por item
@@ -33,7 +35,7 @@
 | **Personal info > User IDs** | UID Firebase / ID de perfil | **SIM** para conta/sync | Account management, security | Necessário ao recurso de conta | AuthManager, Firestore |
 | **Financial info > Other financial info** | Orçamento doméstico, valores de gastos | **AVALIAR; POSSÍVEL SIM** | App functionality | Usuário decide registrar | Domínio de orçamento; classificação oficial |
 | **Financial info > Purchase history** | Registros de compras de supermercado | **AVALIAR CONTEXTO** | App functionality | Usuário decide registrar | Não é histórico de compras do Google Play; verificar definição |
-| **App activity > Other user-generated content** | Notas, descrições, listas, inventário, prompts | **CANDIDATO A SIM** | App functionality, personalization | Em geral opcional; pode compor uso básico | LocalWorkspaceStore, CasaAiService |
+| **App activity > Other user-generated content** | Notas, descrições, listas, inventário | **CANDIDATO A SIM** | App functionality | Em geral opcional; pode compor uso básico | LocalWorkspaceStore e fluxos de sincronização |
 | **App activity > App interactions** | Telemetria de operações/uso se SDK coleta | **INDETERMINADO** | App functionality, analytics apenas se comprovado | Verificar SDK | Não inferir Analytics/Crashlytics sem dependência |
 | **Device or other IDs** | IDs técnicos, tokens de instalação/integridade | **VERIFICAR COM CUIDADO** | Security, fraud prevention, app functionality | Possivelmente técnicos/essenciais | App Check e bibliotecas transitivas |
 | **App info and performance > Diagnostics** | Logs e relatórios de falhas enviados | **INDETERMINADO** | Diagnostics, security | Não verificado | Crashlytics não identificado diretamente; Android/SDK requer auditoria |
@@ -43,7 +45,7 @@
 | **Photos and videos / Audio** | Nenhum fluxo de upload encontrado na análise do manifesto e módulos principais | **NÃO IDENTIFICADO** | — | — | Reavaliar AAB final |
 | **Messages** | Texto enviado ao suporte, se canal externo Gmail | **ANALISAR ESCOPO** | Developer communications | Opcional | Fora do fluxo app, mas na política sim |
 
-**Não marcar categorias como “não coletadas” apenas porque o app armazena dados localmente**: as funções de conta/IA alteram o quadro. **Não confundir processamento por prestador com compartilhamento** no sentido específico da Play, que possui exceções/definições próprias.
+**Não marcar categorias como “não coletadas” apenas porque o app armazena dados localmente**: as funções de conta e sincronização alteram o quadro. **Não confundir processamento por prestador com compartilhamento** no sentido específico da Play, que possui exceções/definições próprias.
 
 ## Critérios para preencher cada item
 
@@ -61,4 +63,3 @@
 - Google Play — Segurança dos Dados (categorias, escopo, SDKs): https://support.google.com/googleplay/android-developer/answer/10787469
 - Google Play — Exclusão de conta: https://support.google.com/googleplay/android-developer/answer/13327111
 - Firebase — Privacidade e segurança: https://firebase.google.com/support/privacy/
-- Firebase AI Logic — Governança de dados: https://firebase.google.com/docs/ai-logic/data-governance

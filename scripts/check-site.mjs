@@ -46,15 +46,17 @@ for (const [page, html] of documents) {
 
 const home = documents.get('index.html');
 assert.ok(!existsSync('creditos.html'), 'A página autônoma de créditos deve retornar 404');
-assert.match(home, /<video[^>]+preload="none"[^>]+controls[^>]+playsinline[^>]+muted/);
-assert.match(home, /<source src="assets\/video\/casa-promo-v4\.mp4" type="video\/mp4">/);
+assert.match(home, /class="hero-example" src="assets\/app\/v4\/orcamento-filme\.webp"/);
+for (const [page, html] of documents) {
+  assert.doesNotMatch(html, /\b(?:Ana|IA|Gemini|prompts?|assistente)\b|Firebase AI Logic|inteligência artificial|inicio\.webp|assets\/video\//i, page);
+}
 assert.match(home, /assets\/home\.css\?v=[a-f0-9]{12}"/);
 assert.match(home, /assets\/home\.js\?v=[a-f0-9]{12}"/);
 assert.match(home, /class="store-badge">\s*<img src="assets\/store\/google-play-pt-br\.png"/);
 assert.match(home, /Download indisponível/);
 assert.doesNotMatch(home, /Vídeo de pré-lançamento|Descrição do vídeo|Em breve na Google Play|play\.google\.com/);
 assert.match(home, /privacidade\.html#compartilhamento/);
-assert.equal((home.match(/<article class="demo-slide"/g) ?? []).length, 4);
+assert.equal((home.match(/<article class="demo-slide"/g) ?? []).length, 3);
 assert.equal((home.match(/<summary>/g) ?? []).length, 4);
 
 const storeSource = readFileSync('assets/home.js', 'utf8');
@@ -70,7 +72,7 @@ if (process.env.REQUIRE_PLAY_STORE_READY === 'true') {
   assert.equal(response.status, 200, 'Ficha Google Play indisponível');
 }
 
-// Contrato legal V3: todas as seções da fonte jurídica devem existir, com índice navegável.
+// Contrato legal V4.3: todas as seções da fonte jurídica devem existir, com índice navegável.
 function legalContentFingerprint(article) {
   const sections = [...article.matchAll(/<section aria-labelledby="[^"]+">[\s\S]*?<\/section>/g)];
   const normalized = sections.map(([section]) => section
@@ -83,10 +85,10 @@ function legalContentFingerprint(article) {
 }
 
 const legalPages = [
-  ["privacidade.html", 12, "1b1ff3ae171e0b40e24978829c2548be2d38cde0ee83d76b8d3d62f42157858c"],
-  ["termos.html", 11, "3e63f6941593267565199e3bafadb98b05145e8a82157ffbf5fe91d8eae562b1"],
+  ["privacidade.html", 11, "476f63307909c49530d273bd33dd955737233c1b234eaf42433efe0bb4992506"],
+  ["termos.html", 10, "be49aa0844ca6e19c20791eb4696c750998dc205f7f1b39695b9a13bcf18b797"],
   ["exclusao.html", 6, "db8e42c41a062cbc5e2bdde17b8eabe6fbd6f4fe76277175844998b2a8ddf8c6"],
-  ["suporte.html", 8, "90974140ee96b038b61ac9d52b095f60ab2b0703bb1b0e9cda2c795947bf7d20"],
+  ["suporte.html", 7, "a1394b7a0bede78a3deabb75770ca22065892232c0d1b8078c14910b2e395062"],
 ];
 let legalSections = 0;
 for (const [page, expected, digest] of legalPages) {
@@ -109,7 +111,7 @@ for (const [page, expected, digest] of legalPages) {
   }
   legalSections += sections.length;
 }
-assert.equal(legalSections, 37);
+assert.equal(legalSections, 34);
 for (const [page, label, subject] of [
   ['exclusao.html', 'Solicitar exclusão por e-mail', 'Exclusão de conta — CASA'],
   ['suporte.html', 'Escrever para o suporte', 'Suporte técnico — CASA'],
@@ -122,7 +124,7 @@ for (const [page, label, subject] of [
   assert.equal(mail.searchParams.get('subject'), subject);
   assert.equal(mail.searchParams.has('body'), false);
 }
-assert.match(documents.get('privacidade.html'), /Firebase AI Logic/);
+assert.match(documents.get('privacidade.html'), /Google Firebase/);
 assert.match(documents.get('privacidade.html'), /LGPD/);
 assert.match(documents.get('exclusao.html'), /autenticação Firebase associada/);
 assert.match(documents.get('exclusao.html'), /Exclusão diretamente no aplicativo/);
@@ -136,12 +138,16 @@ if (process.env.REQUIRE_LEGAL_READY === 'true') {
 }
 
 const sha256 = (path) => createHash('sha256').update(readFileSync(path)).digest('hex');
+
+assert.equal(sha256('assets/app/v4/orcamento-filme.webp'), 'd8d972bd82b4ef0de5bc9f01927442029417030646c05a8a7991e12f67099c45');
+assert.equal(sha256('assets/store/google-play-pt-br.png'), 'e1ad5e03f636d94b05448c1f156e39b012b9e1d772b730d9e27d066695531a6b');
+
+// Integridade do acervo da V4.2, mantido fora da página inicial.
 assert.equal(sha256('assets/video/casa-promo.mp4'), '8d8e359aaa674139af2320ab9709712f1831f945d3bcf5d02a69235a2aa445ab');
 assert.equal(sha256('assets/video/casa-poster.webp'), 'e193332b922ae44f831979bff193517541ab2a817a299a928b44657ac5f4b1e1');
 
 assert.equal(sha256('assets/video/casa-promo-v4.mp4'), 'fc1f35b1e0bf9d3c8d88468ea66b5596bdd92a31cea6cac0e049f9ac2aa1fafe');
 assert.equal(sha256('assets/video/casa-poster-v4.webp'), '807af6390bf6cd59b5fa4bf6c63b8e016c942f9423dc8fd24ecac27fcf63b29e');
-assert.equal(sha256('assets/store/google-play-pt-br.png'), 'e1ad5e03f636d94b05448c1f156e39b012b9e1d772b730d9e27d066695531a6b');
 
 const css = ['assets/site.css', 'assets/home.css'].map((path) => readFileSync(path, 'utf8')).join('\n');
 for (const marker of ['prefers-reduced-motion: reduce', 'prefers-color-scheme: dark', ':focus-visible']) {
@@ -151,4 +157,4 @@ for (const [, path] of css.matchAll(/url\("([^"]+)"\)/g)) {
   assert.ok(statSync(`assets/${path}`).isFile(), `CSS: ${path}`);
 }
 
-console.log(`PASS: ${pages.length} páginas, ${localReferences} referências locais, links/âncoras, selo oficial, 37 seções jurídicas preservadas, contato, atribuição musical e hashes dos originais e derivados.`);
+console.log(`PASS: ${pages.length} páginas, ${localReferences} referências locais, links/âncoras, selo oficial, 34 seções jurídicas verificadas, contato, atribuição musical e hashes de mídia e selo.`);

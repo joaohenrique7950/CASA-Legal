@@ -2,7 +2,7 @@ const { readFileSync } = require('node:fs');
 const assert = require('node:assert/strict');
 const { mkdir } = require('node:fs/promises');
 const { join } = require('node:path');
-const { chromium, devices } = require('playwright');
+const { chromium } = require('playwright');
 
 const widths = [[320, 720], [360, 800], [390, 844], [412, 915], [768, 1024], [1024, 768], [1280, 800], [1440, 900]];
 const slugs = ['privacidade', 'termos', 'exclusao', 'suporte'];
@@ -12,10 +12,6 @@ let browser;
 let preview;
 let base;
 const results = [];
-
-async function waitFor(page, expression) {
-  await page.waitForFunction(expression, null, { timeout: 8000 });
-}
 
 async function screenshot(page, name, fullPage = false) {
   if (output) await page.screenshot({ path: join(output, name + '.jpg'), quality: 88, fullPage });
@@ -56,9 +52,10 @@ async function testResponsiveLayouts() {
             colorScheme === 'dark' ? /casa-lockup-dark\.svg$/ : /casa-lockup\.svg$/);
           assert.equal(await page.locator('a.store-badge').count(), 0);
           const badge = await page.locator('.store-badge').boundingBox();
-          const video = await page.locator('video').boundingBox();
+          await page.locator('.hero-example').evaluate(img => img.decode());
+          const example = await page.locator('.hero-example').boundingBox();
           assert.ok(badge && badge.y >= 0 && badge.y + badge.height <= height, 'Selo acima da dobra');
-          assert.ok(video && video.y < height && video.width > 120, 'Filme visível na abertura');
+          assert.ok(example && example.y < height && example.width > 120, 'Exemplo visível na abertura');
           await screenshot(page, `hero-${width}-${colorScheme}`);
         }
         if (!slug && [390, 768, 1440].includes(width) || slug && [390, 1440].includes(width)) {
@@ -137,7 +134,7 @@ async function testNavigation() {
   const basic = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   await basic.goto(base);
   assert.equal(await basic.getByRole('navigation', { name: 'Navegação principal' }).isVisible(), true);
-  assert.equal(await basic.locator('video[controls]').count(), 1);
+  assert.equal(await basic.locator('.hero-example').count(), 1);
   await basic.close();
 
   const pointer = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
@@ -165,7 +162,7 @@ async function testProduct() {
     const gallery = page.locator('[data-demo]');
     const panel = gallery.locator('.demo-slide:visible');
     const tabs = gallery.getByRole('group', { name: 'Selecionar tela' });
-    const orders = ['Início', 'Compras', 'Estoque', 'Orçamento'];
+    const orders = ['Compras', 'Estoque', 'Orçamento'];
     await gallery.evaluate(element => element.scrollIntoView());
     assert.equal(await panel.count(), 1);
     assert.equal(await gallery.locator('.demo-slide img').count(), 1, 'Somente a captura inicial é instanciada');
@@ -190,13 +187,13 @@ async function testProduct() {
       assert.ok(Math.abs((await gallery.boundingBox()).height - height) <= 2, `Altura estável em ${name} a ${width} px`);
       assert.ok((await geometry()).every((value, index) => Math.abs(value - originalGeometry[index]) <= 1), `Mesmo aparelho/posição: ${name} ${width}`);
       assert.equal(await gallery.locator('[data-demo-current]').textContent(), String(index + 1).padStart(2, '0'));
-      assert.equal(await gallery.locator('[data-demo-status]').textContent(), `Tela ${index + 1} de 4: ${name}`);
+      assert.equal(await gallery.locator('[data-demo-status]').textContent(), `Tela ${index + 1} de 3: ${name}`);
     }
 
     const budget = tabs.getByRole('button', { name: 'Orçamento' });
     await budget.focus();
     await page.keyboard.press('ArrowRight');
-    const first = tabs.getByRole('button', { name: 'Início' });
+    const first = tabs.getByRole('button', { name: 'Compras' });
     assert.equal(await first.evaluate(button => document.activeElement === button), true);
     await page.keyboard.press('End');
     assert.equal(await budget.evaluate(button => document.activeElement === button), true);
@@ -231,17 +228,17 @@ async function testProduct() {
   const request = delayed.waitForRequest('**/assets/app/v4/estoque.webp');
   await delayed.getByRole('button', { name: 'Estoque', exact: true }).click();
   await request;
-  assert.equal(await delayed.locator('#tela-inicio').isVisible(), true);
+  assert.equal(await delayed.locator('#tela-compras').isVisible(), true);
   assert.equal(await delayed.locator('[data-demo-current]').textContent(), '01');
   finishImage();
   await delayed.locator('#tela-estoque[data-current]').waitFor();
-  assert.equal(await delayed.locator('[data-demo-current]').textContent(), '03');
+  assert.equal(await delayed.locator('[data-demo-current]').textContent(), '02');
   await delayed.close();
 
   const fallback = await browser.newPage({ javaScriptEnabled: false, colorScheme: 'dark', viewport: { width: 390, height: 844 } });
   await fallback.goto(base);
-  assert.equal(await fallback.locator('.demo-slide:visible').count(), 4);
-  assert.equal(await fallback.locator('.demo-slide img').count(), 4);
+  assert.equal(await fallback.locator('.demo-slide:visible').count(), 3);
+  assert.equal(await fallback.locator('.demo-slide img').count(), 3);
   assert.equal(await fallback.locator('.demo-controls:visible').count(), 0);
   assert.equal(await fallback.locator('.brand img').count(), 1);
   assert.match(await fallback.locator('.brand img').evaluate(image => image.currentSrc), /casa-lockup-dark\.svg$/);
@@ -258,11 +255,11 @@ async function testProduct() {
   await configured.getByRole('link', { name: 'Baixar o CASA na Google Play' }).click();
   assert.equal(configured.url(), 'https://play.google.com/store/apps/details?id=com.example.casa');
   await configured.close();
-  results.push('Showcase: quatro imagens, toque, setas/teclado, foco, anúncio, contador, geometria estável em cinco larguras, sem JS e fixture da badge ativa');
+  results.push('Showcase: três imagens, toque, setas/teclado, foco, anúncio, contador, geometria estável em cinco larguras, sem JS e fixture da badge ativa');
 }
 
 async function testLegalAnchors() {
-  const expected = new Map([['privacidade', 12], ['termos', 11], ['exclusao', 6], ['suporte', 8]]);
+  const expected = new Map([['privacidade', 11], ['termos', 10], ['exclusao', 6], ['suporte', 7]]);
   let checkedLinks = 0;
   for (const width of [390, 768, 1440]) {
     for (const colorScheme of ['light', 'dark']) {
@@ -297,110 +294,7 @@ async function testLegalAnchors() {
       await page.close();
     }
   }
-  results.push(`Navegação jurídica: ${checkedLinks} ativações em 37 âncoras (4 páginas × 3 larguras × 2 temas)`);
-}
-
-async function testPlayback() {
-  const desktop = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-  const mediaUrls = [];
-  desktop.on('response', response => {
-    if (response.url().endsWith('/casa-promo-v4.mp4')) mediaUrls.push(response.status());
-  });
-  await desktop.goto(base);
-  await waitFor(desktop, () => {
-    const video = document.querySelector('video');
-    return video.currentTime > .35 && !video.paused && video.muted && video.videoWidth === 576 && video.videoHeight === 1024;
-  });
-  assert.ok(mediaUrls.some(status => [200, 206].includes(status)));
-  await screenshot(desktop, 'autoplay-desktop-1440');
-  await desktop.locator('footer').scrollIntoViewIfNeeded();
-  await waitFor(desktop, () => document.querySelector('video').paused);
-  await desktop.evaluate(() => scrollTo(0, 0));
-  await waitFor(desktop, () => !document.querySelector('video').paused);
-  await desktop.evaluate(() => {
-    Object.defineProperty(document, 'hidden', { configurable: true, value: true });
-    document.dispatchEvent(new Event('visibilitychange'));
-  });
-  await waitFor(desktop, () => document.querySelector('video').paused);
-  await desktop.evaluate(() => {
-    delete document.hidden;
-    document.dispatchEvent(new Event('visibilitychange'));
-  });
-  await waitFor(desktop, () => !document.querySelector('video').paused);
-  await desktop.getByRole('button', { name: 'Pausar', exact: true }).click();
-  await desktop.locator('footer').scrollIntoViewIfNeeded();
-  await desktop.evaluate(() => scrollTo(0, 0));
-  await desktop.waitForTimeout(350);
-  assert.equal(await desktop.locator('video').evaluate(video => video.paused), true);
-  await desktop.close();
-
-  const mobile = await browser.newPage({ ...devices['Pixel 7'] });
-  let requested = 0;
-  mobile.on('request', request => { if (request.url().endsWith('/casa-promo-v4.mp4')) requested++; });
-  await mobile.goto(base);
-  await mobile.locator('.film-window').scrollIntoViewIfNeeded();
-  await mobile.waitForTimeout(450);
-  assert.equal(requested, 0);
-  await mobile.getByRole('button', { name: 'Reproduzir', exact: true }).click();
-  await waitFor(mobile, () => document.querySelector('video').currentTime > .25);
-  await screenshot(mobile, 'reproducao-mobile');
-  await mobile.getByRole('button', { name: 'Ativar som' }).click();
-  assert.equal(await mobile.locator('video').evaluate(video => video.muted), false);
-  await mobile.getByRole('button', { name: 'Pausar', exact: true }).click();
-  await waitFor(mobile, () => document.querySelector('video').paused);
-  await mobile.close();
-
-  for (const scenario of ['reduced', 'save-data', 'blocked', 'offline']) {
-    const context = await browser.newContext({
-      viewport: { width: 1440, height: 900 },
-      reducedMotion: ['reduced', 'offline'].includes(scenario) ? 'reduce' : 'no-preference',
-    });
-    const page = await context.newPage();
-    let requests = 0;
-    page.on('request', request => { if (request.url().endsWith('/casa-promo-v4.mp4')) requests++; });
-    if (scenario === 'save-data') await page.addInitScript(() => {
-      Object.defineProperty(navigator.connection, 'saveData', { value: true });
-    });
-    if (scenario === 'blocked') await page.addInitScript(() => {
-      const play = HTMLMediaElement.prototype.play;
-      let blocked = false;
-      HTMLMediaElement.prototype.play = function () {
-        if (!blocked) {
-          blocked = true;
-          return Promise.reject(new DOMException('Autoplay blocked for test', 'NotAllowedError'));
-        }
-        return play.call(this);
-      };
-    });
-    await page.goto(base);
-    await page.locator('.film-window').scrollIntoViewIfNeeded();
-    await page.waitForTimeout(400);
-    assert.equal(requests, 0, scenario);
-    assert.equal(await page.locator('video').evaluate(video => video.paused), true, scenario);
-    if (scenario === 'offline') {
-      await context.setOffline(true);
-      await page.getByRole('button', { name: 'Reproduzir', exact: true }).click();
-      await waitFor(page, () => !document.querySelector('.film-poster').hidden);
-      assert.equal(await page.locator('.film-poster').evaluate(image => image.complete && image.naturalWidth > 0), true);
-      assert.match(await page.getByRole('status').filter({ hasText: 'O vídeo não carregou' }).textContent(), /Tente reproduzir/);
-      assert.equal(await page.locator('video').getAttribute('aria-describedby'), 'film-alt');
-      await screenshot(page, 'video-offline');
-      await context.setOffline(false);
-      await page.getByRole('button', { name: 'Reproduzir', exact: true }).click();
-      await waitFor(page, () => document.querySelector('video').currentTime > .25);
-    } else {
-      await page.getByRole('button', { name: 'Reproduzir', exact: true }).click();
-      await waitFor(page, () => document.querySelector('video').currentTime > .25);
-    }
-    await context.close();
-  }
-
-  const range = await fetch(base + 'assets/video/casa-promo-v4.mp4', { headers: { Range: 'bytes=0-63' } });
-  assert.equal(range.status, 206);
-  assert.equal(range.headers.get('content-range'), 'bytes 0-63/1870637');
-  assert.equal(range.headers.get('content-type'), 'video/mp4');
-  assert.equal((await range.arrayBuffer()).byteLength, 64);
-  results.push('Vídeo H.264 decodificado: autoplay mudo, pausa fora da tela e visibilidade simulada, acionamento mobile, movimento reduzido, economia de dados, autoplay bloqueado, offline com recuperação, HTTP 206');
+  results.push(`Navegação jurídica: ${checkedLinks} ativações em 34 âncoras (4 páginas × 3 larguras × 2 temas)`);
 }
 
 (async () => {
@@ -413,7 +307,7 @@ async function testPlayback() {
     executablePath: process.env.CASA_CHROMIUM || undefined,
     args: ['--no-sandbox'],
   });
-  for (const test of [testNavigation, testProduct, testLegalAnchors, testPlayback, testResponsiveLayouts]) await test();
+  for (const test of [testNavigation, testProduct, testLegalAnchors, testResponsiveLayouts]) await test();
   for (const result of results) console.log(`PASS: ${result}`);
   if (!axeSource) console.log('NOT_RUN: axe-core (CASA_AXE_PATH ausente)');
 })().catch(error => {

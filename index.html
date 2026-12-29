@@ -10,9 +10,9 @@
   <link rel="canonical" href="https://joaohenrique7950.github.io/CASA-Legal/">
   <link rel="icon" href="assets/brand/casa-symbol.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/site.css?v=0ffd78ccedde">
-  <link rel="stylesheet" href="assets/home.css?v=3518033a9c66">
+  <link rel="stylesheet" href="assets/home.css?v=7c506f343088">
   <script src="assets/site.js?v=c47016a972ec" defer></script>
-  <script src="assets/home.js?v=2eabe21cc1ef" defer></script>
+  <script src="assets/home.js?v=6625b674ed11" defer></script>
 </head>
 <body class="home">
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
@@ -61,23 +61,10 @@
         </div>
       </div>
 
-      <div class="hero-media" role="group" aria-label="Filme do CASA">
+      <div class="hero-media">
         <div class="hero-niche">
-          <div class="film-window">
-            <video id="casa-film" aria-label="Filme promocional do CASA" aria-describedby="film-alt" width="576" height="1024" poster="assets/video/casa-poster-v4.webp" preload="none" controls playsinline muted>
-              <source src="assets/video/casa-promo-v4.mp4" type="video/mp4">
-            </video>
-            <img class="film-poster" src="assets/video/casa-poster-v4.webp" width="432" height="768" alt="" hidden>
-          </div>
-          <div class="film-controls" hidden>
-            <button class="film-play" type="button" aria-controls="casa-film">
-              <span class="play-symbol" aria-hidden="true"></span><span class="film-label">Reproduzir</span>
-            </button>
-            <button class="film-sound" type="button" aria-controls="casa-film">Ativar som</button>
-          </div>
+          <img class="hero-example" src="assets/app/v4/orcamento-filme.webp" width="348" height="652" alt="Exemplo de acompanhamento do consumo da despensa e dos gastos com compras ao longo de seis meses.">
         </div>
-        <p class="film-message" role="status"></p>
-        <p class="sr-only" id="film-alt">Ao som de música, o filme mostra a falta de leite, a próxima compra, o saldo na despensa, o registro de uma compra parcial e exemplos de consumo e gastos mensais.</p>
       </div>
     </div>
   </section>
@@ -95,44 +82,23 @@
       <div class="demo-gallery" data-demo role="group" aria-label="Demonstração do aplicativo">
         <div class="demo-controls" hidden>
           <div class="demo-tabs" role="group" aria-label="Selecionar tela">
-              <button type="button" aria-controls="tela-inicio" aria-pressed="true">
-                <span class="chapter-number" aria-hidden="true">01</span>Início
-              </button>
-              <button type="button" aria-controls="tela-compras" aria-pressed="false">
-                <span class="chapter-number" aria-hidden="true">02</span>Compras
+              <button type="button" aria-controls="tela-compras" aria-pressed="true">
+                <span class="chapter-number" aria-hidden="true">01</span>Compras
               </button>
               <button type="button" aria-controls="tela-estoque" aria-pressed="false">
-                <span class="chapter-number" aria-hidden="true">03</span>Estoque
+                <span class="chapter-number" aria-hidden="true">02</span>Estoque
               </button>
               <button type="button" aria-controls="tela-orcamento" aria-pressed="false">
-                <span class="chapter-number" aria-hidden="true">04</span>Orçamento
+                <span class="chapter-number" aria-hidden="true">03</span>Orçamento
               </button>
           </div>
         </div>
         <p class="sr-only" role="status" data-demo-status></p>
         <div class="demo-stage">
-          <article class="demo-slide" id="tela-inicio" aria-labelledby="nome-inicio">
-            <div class="demo-visual">
-              <div class="device">
-                <img src="assets/app/v4/inicio.webp" width="636" height="1386" loading="lazy" decoding="async" alt="Tela Início com próxima compra, atalhos para Estoque e Ana e indicação de dados locais.">
-              </div>
-            </div>
-            <div class="demo-copy">
-              <p class="demo-kicker" id="nome-inicio">Início</p>
-              <h3>Planeje a próxima ida.</h3>
-              <p class="chapter-body">Abra a próxima lista e confira a despensa em poucos toques.</p>
-              <dl class="chapter-detail">
-                <dt>Próxima compra</dt>
-                <dd>Atalhos para a lista, o estoque e a Ana, quando habilitada.</dd>
-              </dl>
-              <a class="demo-zoom" href="assets/app/v4/inicio.webp" target="_blank" rel="noopener noreferrer" aria-label="Ampliar captura de Início em nova aba">Ampliar <span class="link-arrow" aria-hidden="true"></span></a>
-            </div>
-          </article>
           <article class="demo-slide" id="tela-compras" aria-labelledby="nome-compras">
             <div class="demo-visual">
               <div class="device">
-                <template><img src="assets/app/v4/compras.webp" width="636" height="1386" loading="lazy" decoding="async" alt="Lista Mercado com seis itens a comprar, quantidades e uma seção para itens já comprados."></template>
-                <noscript><img src="assets/app/v4/compras.webp" width="636" height="1386" loading="lazy" decoding="async" alt="Lista Mercado com seis itens a comprar, quantidades e uma seção para itens já comprados."></noscript>
+                <img src="assets/app/v4/compras.webp" width="636" height="1386" loading="lazy" decoding="async" alt="Lista Mercado com seis itens a comprar, quantidades e uma seção para itens já comprados.">
               </div>
             </div>
             <div class="demo-copy">
@@ -188,7 +154,7 @@
           <p class="demo-caption">Telas e detalhes do CASA para Android. Dados de exemplo.</p>
           <div class="demo-arrows" hidden role="group" aria-label="Navegar pelas telas">
             <button class="demo-prev" type="button" aria-label="Tela anterior" data-step="-1"><span class="link-arrow" aria-hidden="true"></span></button>
-            <span class="demo-position" aria-hidden="true"><b data-demo-current>01</b><span> / 04</span></span>
+            <span class="demo-position" aria-hidden="true"><b data-demo-current>01</b><span> / 03</span></span>
             <button type="button" aria-label="Próxima tela" data-step="1"><span class="link-arrow" aria-hidden="true"></span></button>
           </div>
         </div>
@@ -229,8 +195,8 @@
         <p>Registre a quantidade que trouxe. Se a lista pedia quatro litros de leite e você comprou dois, os outros dois ficam pendentes.</p>
       </details>
       <details>
-        <summary>A Ana muda minha lista automaticamente?</summary>
-        <p>Quando a Ana estiver habilitada, ela pode preparar sugestões para você revisar e confirmar. Confira como o app trata os dados da assistente em <a href="privacidade.html#sec-6">Privacidade</a>.</p>
+        <summary>Quem pode acompanhar minha lista?</summary>
+        <p>Com a sincronização ativa, os moradores da mesma casa podem acompanhar a lista conforme suas permissões. Consulte a <a href="privacidade.html#compartilhamento">Política de Privacidade</a> para entender o compartilhamento.</p>
       </details>
       <details>
         <summary>Como solicito a exclusão da minha conta?</summary>

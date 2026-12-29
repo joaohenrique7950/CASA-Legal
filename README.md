@@ -2,6 +2,9 @@
 
 Site estático de apresentação e dos documentos institucionais do CASA, em português do Brasil.
 
+A revisão V4.3 de 29/12/2026 retira a assistente das minutas e da apresentação. A captura de Início, o filme e seus pôsteres ficam arquivados fora da página. Os relatórios da V4.2 registram a versão anterior. A homologação depende da conferência do aplicativo.
+
+- [Decisões atualizadas](docs/legal/DECISOES_AQ23_AQ42.md)
 - [Decisões aprovadas](docs/DECISOES_CASA_LEGAL_2026-12-01.md)
 - [Direção de arte V4.2](docs/v4-2/ART_DIRECTION.md)
 - [Vídeo e créditos](docs/VIDEO_E_CREDITOS.md)
