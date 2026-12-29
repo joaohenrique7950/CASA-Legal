@@ -1,0 +1,5 @@
+PASS: 6 páginas, 183 referências locais, links/âncoras, selo oficial, 37 seções jurídicas preservadas, contato, atribuição musical e hashes dos originais e derivados.
+REQUIRE_LEGAL_READY
+AssertionError [ERR_ASSERTION]: Publicação jurídica bloqueada: privacidade.html
+REQUIRE_PLAY_STORE_READY
+AssertionError [ERR_ASSERTION]: Publicação bloqueada: URL oficial da ficha CASA ausente

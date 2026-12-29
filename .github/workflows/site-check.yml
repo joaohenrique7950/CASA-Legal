@@ -1,0 +1,21 @@
+name: CASA Legal — verificações estáticas
+on:
+  push:
+    branches: ["vct/**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validar HTML, acessibilidade básica e links internos
+        run: |
+          node --check assets/site.js
+          node --check assets/home.js
+          node --check scripts/check-browser.cjs
+          node scripts/version-assets.mjs --check
+          node scripts/check-site.mjs

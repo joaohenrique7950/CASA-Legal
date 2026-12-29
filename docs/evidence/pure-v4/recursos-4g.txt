@@ -1,0 +1,2 @@
+{"viewport":[412,839],"encodedBytes":241866,"beforeInteraction":[["site.css",11520],["home.css",11655],["site.js",2302],["home.js",5827],["casa-lockup.svg",3639],["google-play-pt-br.png",17728],["casa-poster-v4.webp",28984],["casa-lockup-dark.svg",3639],["inter.woff2",48256],["dm-serif-display.woff2",24744],["dm-serif-display-italic.woff2",24572],["inicio.webp",44854],["casa-symbol.svg",589]]}
+PASS 4G simulada: nenhum MP4 antes da interação e reprodução iniciada por toque
